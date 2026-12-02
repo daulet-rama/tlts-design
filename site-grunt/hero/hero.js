@@ -368,6 +368,7 @@
     LF.n = [nx, ny]; LF.amp = .13 * len + 18;
     const q = G.t4; LF.w0 = 1 - smooth(Math.log(q.sLo), Math.log(q.sHi), Math.log(CAM.s));
     LF.sw0 = swA; LF.cov = 0; LF.covT = -1; LF.lastNow = 0;
+    LF.lit0 = smooth(.04, .3, c);   // тёплый песочный оттенок фона в начале подъёма (как в frame)
   }
   function liftEnd() {
     for (const el of [skyA, skyB, dustEl]) if (el) el.style.opacity = '0';
@@ -438,6 +439,9 @@
     tw.style.transform = w > 0 ? `translate3d(${(x4 - G.tL).toFixed(2)}px,${(y4 - G.tT).toFixed(2)}px,0) scale(${sc4.toFixed(5)})` : '';
     tex.style.opacity = paint.toFixed(3); kicker.style.opacity = (1 - smooth(0, .5, w)).toFixed(3); name.classList.toggle('ink', paint > .6);
     veil.style.opacity = (1 - smooth(.3 * T, .62 * T, t)).toFixed(3); veil.style.setProperty('--g', (1 - E).toFixed(3));
+    // правка 02.12 (владелец: «при обратном скролле цвет мягко меняется и потом резко становится белым»): тёплый оттенок фона
+    // гаснет вместе с подъёмом мяча; раньше он стоял до конца подъёма и пропадал одним кадром, когда сцена возвращалась наверх
+    stage.style.setProperty('--lit', ((LF.lit0 || 0) * (1 - smooth(.3 * T, .62 * T, t))).toFixed(3));
     if (G.mob) stage.style.setProperty('--scrim', smooth(.70 * T, .92 * T, t).toFixed(3));
     const oi = smooth(T - LIFT.info[0], T - LIFT.info[1], t);
     info.style.opacity = ql.style.opacity = oi;
@@ -663,8 +667,10 @@
   const begin = () => { if (began) return; began = true; measure(); frame(performance.now()); painted(() => {
     try { if (getComputedStyle(h1).visibility === 'visible') html.classList.add('go-now'); } catch (e) {}
     html.classList.add('go'); prepAt = performance.now() + 700; dirty = true;
-    // плитки TS перекидываются один раз — при первом показе названия (1,2 с); дальше стоят знаком целиком
-    if (!html.classList.contains('zfl-done')) { html.classList.add('zfl', 'zfl-done'); setTimeout(() => html.classList.remove('zfl'), 1600); } }); };
+    // плитки TS перекидываются один раз — при первом показе названия (круг --zt из hero.css, пишет tools/tablo.py); дальше стоят знаком целиком
+    if (!html.classList.contains('zfl-done')) { html.classList.add('zfl', 'zfl-done');
+      const zt = (parseFloat(getComputedStyle(html).getPropertyValue('--zt')) || 5) * 1000;
+      setTimeout(() => html.classList.remove('zfl'), zt + 300); } }); };
   const beginSoon = () => { if (html.classList.contains('fw')) return setTimeout(beginSoon, 50); begin(); };
   const refit = () => requestAnimationFrame(() => { if (began) { measure(); frame(manual ? vnow : performance.now()); } else beginSoon(); });
   (D.fonts && D.fonts.ready ? D.fonts.ready : Promise.resolve()).then(refit);
