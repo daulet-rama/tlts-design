@@ -43,6 +43,13 @@ net-court-b-v22/
 net-court-b-try/
 net-court-journey-try/
 
+# сайт первого выпуска (site-grunt): публикуются страницы и то, что они грузят; сборка, проверки, снимки и заметки — только на своём компьютере
+site-grunt/src/
+site-grunt/tools/
+site-grunt/shots/
+site-grunt/hero/src/
+site-grunt/*.md
+
 # макеты мобильной платформы — пока только на своём компьютере
 mobile-*/
 

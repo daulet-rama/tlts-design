@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru" class="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Поиск — Tennis League&nbsp;TS</title>
+<meta name="description" content="Поиск по игрокам, турнирам, новостям и документам Tennis League TS.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4EBDD">
+<link rel="icon" href="assets/img/znachok.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/UbuntuSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/arhiv.css">
+<link rel="stylesheet" href="css/tz.css">
+<script src="js/site.js" defer></script>
+<script src="js/tz.js" defer></script>
+<script src="js/poisk-data.js" defer></script>
+</head>
+<body data-page="poisk">
+<!-- часть: шапка -->
+<header class="hdr" id="hdr"><a class="skip" href="#main">Перейти к содержанию</a><div class="hdr-in">
+  <a class="logo" href="index.html" aria-label="Tennis League TS, на главную"><img class="znak znak--h" src="assets/img/znak-stroka.svg" alt="" width="205" height="28"><img class="znak znak--ts" src="assets/img/znak-ts.svg" alt="" width="45" height="28"></a>
+  <nav class="nav" aria-label="Разделы сайта"><a href="turniry.html">Турниры</a><a href="reyting.html">Рейтинг</a><a href="igroki.html">Игроки</a><a href="news.html">Новости</a><a href="foto.html">Фото</a><a href="liga.html">Лига</a></nav>
+  <form class="srch" role="search" action="poisk.html" method="get"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><label class="vh" for="q">Найти игрока или турнир</label><input id="q" name="q" type="search" placeholder="Игрок или турнир" autocomplete="off"></form>
+  <nav class="lang" aria-label="Язык сайта"><a href="poisk.html" lang="ru" aria-current="true">Рус</a><a href="kk/index.html?ru=poisk.html" lang="kk" hreflang="kk">Қаз</a></nav>
+  <a class="join app-btn" href="prilozhenie.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Приложение</a>
+  <details class="menu"><summary><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Меню</span></summary>
+    <nav class="menu-p" aria-label="Меню">
+      <div class="menu-big"><a href="turniry.html">Турниры</a><a href="reyting.html">Рейтинг</a><a href="igroki.html">Игроки</a><a href="news.html">Новости</a><a href="foto.html">Фото</a><a href="liga.html">Лига</a></div>
+      <div class="menu-lang"><span class="cap">Язык</span><nav class="lang lang--menu" aria-label="Язык сайта"><a href="poisk.html" lang="ru" aria-current="true">Рус</a><a href="kk/index.html?ru=poisk.html" lang="kk" hreflang="kk">Қаз</a></nav></div>
+      <div class="menu-app"><span class="cap">Приложение лиги</span><div class="menu-st"><a class="store" href="vneshnyaya.html?to=appstore"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><small>Загрузить в</small><b>App Store</b></span></a><a class="store" href="vneshnyaya.html?to=googleplay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4c0 .7.8 1.2 1.4.8l13-8.2c.6-.4.6-1.2 0-1.6l-13-8.2C6.8 2.6 6 3.1 6 3.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span><small>Доступно в</small><b>Google Play</b></span></a></div></div>
+    </nav>
+  </details>
+</div></header>
+<!-- /часть -->
+<main id="main" class="page-top">
+<!-- часть: поиск: заголовок и форма -->
+<div class="wrap pg-head"><nav class="crumbs" aria-label="Путь"><a href="index.html">Главная</a></nav><h1 id="h1" class="dsp t-sect">Поиск</h1><form class="f-q sr-f" role="search" action="poisk.html" method="get" aria-label="Найти на сайте"><label class="vh" for="sq">Игрок, турнир, новость</label><input class="input input--sm" id="sq" name="q" type="search" value="cup" placeholder="Игрок, турнир, новость" autocomplete="off" data-poisk><button class="btn btn--sm" type="submit">Найти</button></form></div>
+<!-- /часть -->
+
+<!-- часть: поиск: итог -->
+<section class="wrap sr" aria-label="Итог поиска"><p class="cap rt-h" role="status" data-poisk-say>Найдено по «cup»: 12</p><div class="sr-all" data-poisk-list><section class="sr-g" aria-labelledby="sr-0"><h2 id="sr-0" class="cap">Турниры · 6</h2><ol class="sr-list"><li><a class="sr-a" href="turnir-2027-ts-cup-1.html"><b>TS&nbsp;CUP&nbsp;1 2027</b><span>17–24 апреля 2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li><a class="sr-a" href="turnir-2027-ts-cup-2.html"><b>TS&nbsp;CUP&nbsp;2 2027</b><span>15–22 мая 2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li><a class="sr-a" href="turnir-2027-ts-cup-3.html"><b>TS&nbsp;CUP&nbsp;3 2027</b><span>12–19 июня 2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li><a class="sr-a" href="turnir-2027-ts-cup-4.html"><b>TS&nbsp;CUP&nbsp;4 2027</b><span>10–17 июля 2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li><a class="sr-a" href="turnir-2027-ts-cup-5.html"><b>TS&nbsp;CUP&nbsp;5 2027</b><span>11–18 сентября 2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li><a class="sr-a" href="turnir-2027-itogovyy-ts-cup.html"><b>Итоговый TS&nbsp;CUP&nbsp;2027</b><span>25 сентября – 2 октября 2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li></ol></section><section class="sr-g" aria-labelledby="sr-1"><h2 id="sr-1" class="cap">Новости · 6</h2><ol class="sr-list"><li><a class="sr-a" href="novost-ts-cup-3-final-segodnya-v-20-00.html"><b>TS&nbsp;CUP&nbsp;3: финал сегодня в 20:00</b><span>19.06.2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li><a class="sr-a" href="novost-ts-cup-3-vo-fyucherse-pobedili-akhmetov-zotov.html"><b>TS&nbsp;CUP&nbsp;3: во Фьючерсе победили Ахметов / Зотов</b><span>18.06.2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li><a class="sr-a" href="novost-otkryta-zapis-na-ts-cup-4.html"><b>Открыта запись на TS&nbsp;CUP&nbsp;4</b><span>14.06.2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li><a class="sr-a" href="novost-zherebyovka-ts-cup-3-chetyre-gruppy-po-chetyre-pary.html"><b>Жеребьёвка TS&nbsp;CUP&nbsp;3: четыре группы по четыре пары</b><span>10.06.2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li><a class="sr-a" href="novost-ts-cup-2-pobedili-ospanov-savelev.html"><b>TS&nbsp;CUP&nbsp;2: победили Оспанов / Савельев</b><span>24.05.2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li><a class="sr-a" href="novost-ts-cup-1-pobedili-sarsenbaev-zhaksybekov.html"><b>TS&nbsp;CUP&nbsp;1: победили Сарсенбаев / Жаксыбеков</b><span>26.04.2027</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li></ol></section></div></section>
+<!-- /часть -->
+
+</main>
+<!-- часть: подвал — карта сайта -->
+<footer class="foot" id="footer">
+  <div class="foot-in">
+    <div class="foot-id">
+      <a class="logo" href="index.html" aria-label="Tennis League TS, на главную"><img class="znak znak--h" src="assets/img/znak-stroka.svg" alt="" width="220" height="30"></a>
+      <p>Частный фонд «Tennis League <b class="ts">TS</b>»</p>
+      <ul>
+        <li><a href="kontakty.html#svyaz">Почта и телефон лиги</a></li>
+        <li><a href="kontakty.html#kanaly">Telegram и Instagram лиги</a></li>
+        <li><a href="kontakty.html#korty">ТЦ «Тау»: Алматы, ул. Горный Сад, 18</a></li>
+      </ul>
+    </div>
+    <nav class="foot-map" aria-label="Карта сайта">
+      <div class="fm-big"><a href="turniry.html">Турниры</a><a href="reyting.html">Рейтинг</a><a href="igroki.html">Игроки</a><a href="news.html">Новости</a><a href="foto.html">Фото</a></div>
+      <div class="fm-col"><h2>Лига</h2><ul><li><a href="o-lige.html">О лиге</a></li><li><a href="istoriya.html">История</a></li><li><a href="sovet.html">Совет и менеджмент</a></li><li><a href="dokumenty.html">Документы</a></li><li><a href="voprosy.html">Вопросы и ответы</a></li><li><a href="kontakty.html">Контакты</a></li></ul></div>
+      <div class="fm-app" id="prilozhenie"><h2>Приложение</h2><p>Вступление в лигу, заявки на турниры, свои матчи и вызов на корт — в приложении «Tennis League&nbsp;TS».</p><div class="fm-st"><a class="store" href="vneshnyaya.html?to=appstore"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><small>Загрузить в</small><b>App Store</b></span></a><a class="store" href="vneshnyaya.html?to=googleplay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4c0 .7.8 1.2 1.4.8l13-8.2c.6-.4.6-1.2 0-1.6l-13-8.2C6.8 2.6 6 3.1 6 3.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span><small>Доступно в</small><b>Google Play</b></span></a></div></div>
+    </nav>
+  </div>
+  <div class="foot-court clay" aria-hidden="true"><i class="pline"></i><span class="w dsp paint" lang="en"><span>Tennis</span> <span>League&nbsp;<b class="ts">TS</b></span></span></div>
+  <div class="foot-bottom"><span>© Tennis League&nbsp;<b class="ts">TS</b>, 2022–2027</span><nav class="lang lang--foot" aria-label="Язык сайта"><a href="poisk.html" lang="ru" aria-current="true">Рус</a><a href="kk/index.html?ru=poisk.html" lang="kk" hreflang="kk">Қаз</a></nav><span>Мужской парный теннис в Алматы</span></div>
+  <p class="foot-demo" role="note"><i aria-hidden="true"></i>Показ: данные выдуманные</p>
+</footer>
+<!-- /часть -->
+<!-- часть: нижняя панель -->
+<nav class="tabbar" aria-label="Быстрая навигация"><div class="tb-nav"><a href="turniry.html"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8h15M6.5 2v4M13.5 2v4" stroke="currentColor" stroke-width="1.6"/></svg><span>Турниры</span></a><a href="news.html"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7.5h9M5.5 10.5h9M5.5 13.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Новости</span></a><a href="reyting.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17V9M8 17V4M13 17v-6M18 17V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Рейтинг</span></a></div><a class="tb-app" href="prilozhenie.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Приложение</span></a></nav>
+<!-- /часть -->
+</body>
+</html>

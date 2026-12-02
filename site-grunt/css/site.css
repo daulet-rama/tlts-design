@@ -1,0 +1,1247 @@
+
+
+/* ##################################################################### общее (из пробы 2) */
+/* =====================================================================
+   Проба 2 «Афиша»: внутренние страницы сайта Tennis League TS.
+   Продолжение первого экрана «Мяч»: тёмный кадр, фотографичный грунт
+   и мяч из Blender, узкое жирное название, надписи краской на корте.
+   Своя мысль пробы — афиша и журнал: огромные узкие заголовки,
+   крупные фото, поле грунта как плоская заливка афиши, счёт крупно.
+   Шрифт — Ubuntu Sans приложения (узкий 75 % для заголовков и цифр).
+   ===================================================================== */
+@font-face { font-family: 'Ubuntu Sans'; font-style: normal; font-weight: 100 800; font-stretch: 75% 100%; font-display: swap;
+  src: url('../assets/fonts/UbuntuSans.woff2') format('woff2'), url('../assets/fonts/UbuntuSans.ttf') format('truetype'); }
+
+:root {
+  --bg: #F4EBDD; --bg-2: #F8F1E5; --card: #FFFFFF; --card-2: #FAF5EE;
+  --ink: #0B0F52; --ink-2: #3F4370; --ink-3: #595C81;
+  --paint: #F5EFE4;
+  --clay: #B4502A; --clay-hi: #C4602F; --clay-dk: #8E3A1C;
+  --ball: #D8F54A; --ball-ink: #0B0F52;
+  --ball-t: #3F6500;   /* тёмный лайм: цифры и слова акцентом на светлом (лаймом #D8F54A текст на светлом не пишется) */
+  --rule: rgba(11, 15, 82, 0.13);
+  --side: 48px; --max: 1344px; --hdr: 64px;
+  /* стекло приложения (app-v2/glass.css) — в схеме 3 светлое */
+  --a-fill: rgba(255, 253, 249, 0.66);   /* светлое матовое стекло (в тёмной теме — белый 10 % на чёрном) */
+  --a-filter: blur(18px) saturate(170%) brightness(1.10);
+  --a-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.8 0 0 0 -.3 1.8 0 0 0 -.3 1.8 0 0 0 -.3 0 0 0 0 .085'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --a-sheen: linear-gradient(118deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.035) 34%, rgba(255,255,255,0) 52%, rgba(255,255,255,.045) 100%);
+  --a-rim: inset 0 1px 0 rgba(255,255,255,.26), inset 1px 0 0 rgba(255,255,255,.07), inset -1px 0 0 rgba(255,255,255,.045), inset 0 -1px 0 rgba(70, 40, 20, 0.112);
+  --a-edge: 0 0 0 .5px rgba(70, 40, 20, 0.193);
+  --a-core: 0 0 0 transparent;
+  --a-shadow: 0 18px 36px -10px rgba(70, 40, 20, 0.217);
+  /* крупинки грунта поверх белой краски — как у названия первого экрана («Краска на корте») */
+  --crumbs: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .64  0 0 0 0 .29  0 0 0 0 .15  3.1 0 0 0 -1.36'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+:root { color-scheme: light; }   /* схема 3 «Грунт и кремовый»: тема одна, светлая */
+/* overflow-x: clip — только страховка: проверка каркаса (tools/fit-check.mjs) ищет всё, что вылезло за край, и на 320–1920 px таких мест нет */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--top) + 64px); overflow-x: clip; margin: 0; background: var(--bg); color: var(--ink); }
+body { margin: 0; font-family: 'Ubuntu Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: clip; font-variant-numeric: tabular-nums lining-nums; }
+/* зерно печати — материал афиши. Шкала слоёв (SYSTEM.md §8): зерно −1 (под содержанием, на тёмном фоне страницы),
+   блоки 0–3, место мяча и мяч 5, летящий мяч первого экрана 30, полоса разделов турнира 40, шапка, панель и меню 60,
+   полоса показа 61, «Перейти к содержанию» 70. Зерно не ложится ни на мяч, ни на шапку (у стекла своё зерно). */
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--a-grain); opacity: .55; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+[hidden] { display: none !important; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap { max-width: calc(var(--max) + 2 * var(--side)); margin: 0 auto; padding: 0 var(--side); }
+:focus-visible { outline: 2px solid var(--ball); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- шрифт афиши ---------- */
+.dsp { font-weight: 800; font-stretch: 75%; text-transform: uppercase; line-height: .84; letter-spacing: -.004em; }
+.hl { font-weight: 800; font-stretch: 75%; line-height: .98; letter-spacing: -.003em; }
+.cap { font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); line-height: 1.3; }
+.num { font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums lining-nums; }
+/* надпись краской на корте */
+.paint { color: var(--paint); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .paint { background: var(--crumbs) 0 0 / 220px 220px, linear-gradient(var(--paint), var(--paint)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+/* поле грунта: фотографичный грунт сверху (Blender), ровный свет — как плоская заливка афиши */
+.clay { background: url('../assets/img/clay.webp') 0 0 / 720px 720px repeat, var(--clay); }
+/* схема 3: на грунте (афиши и секции .clay) текст светлый — как прежде на тёмном; на карточках поверх грунта — снова тёмно-синий */
+.clay { --ink: #FFF6EA; --ink-2: #FFE7D6; --ink-3: #F6D9C6; --rule: rgba(255, 246, 234, .3); }
+.clay :is(.m, .slab, .glass, .glass--smoke, .champ, .tcard, .gcard, .card-s, .msg, .chip, .lead-txt, .nc-txt, .dl li, .rt-1, .org-b, .what-box, .store, .lc, .dense, .cpath, .st-done, .cta-n, .btn, .pill, .me-top-t .cap, .br--stack, .alb-wait-t),
+.opener--poster .op-in { --ink: #0B0F52; --ink-2: #3F4370; --ink-3: #595C81; --rule: rgba(11, 15, 82, .13); }   /* у новости текст стоит под полосой грунта, на кремовом */
+.clay .crumbs i { opacity: 1; }
+.pline { position: absolute; background: var(--crumbs) 0 0 / 220px 220px, var(--paint); opacity: .93; pointer-events: none; }
+
+/* мяч на грунте: кадр мяча сверху и его тень со следом из Blender (hero/3-myach/top) */
+.ball { position: absolute; width: var(--b); height: var(--b); pointer-events: none; }
+.ball img { height: auto; }
+.ball .sh { position: absolute; max-width: none; width: calc(var(--b) * 4.035); left: calc(var(--b) * -2.382); top: calc(var(--b) * -.9265); opacity: .96; }
+.ball .bl { position: absolute; max-width: none; width: calc(var(--b) * 1.2626); left: calc(var(--b) * -.1313); top: calc(var(--b) * -.1313); }
+
+/* ---------- шапка: толстое матовое стекло приложения ----------
+   Одна граница «телефон и планшет / компьютер» — 1000 px. До 999 px: короткая шапка (знак, поиск, «Меню»)
+   и нижняя панель; с 1000 px — шапка с разделами, панели нет. Раскладку внутри шапки задаёт ширина самой шапки (@container),
+   поэтому на листе деталей узкая шапка в узкой клетке — та же короткая. */
+.hdr { position: fixed; z-index: 60; left: 0; right: 0; top: 0; height: var(--hdr); container: hdr / inline-size; }
+.hdr::before { content: ""; position: absolute; inset: 0; background: var(--a-grain), var(--a-sheen), linear-gradient(rgba(244, 235, 221, 0.78), rgba(244, 235, 221, 0.78)), var(--a-fill); -webkit-backdrop-filter: var(--a-filter); backdrop-filter: var(--a-filter); box-shadow: inset 0 -1px 0 rgba(255,255,255,.08), 0 12px 30px -18px rgba(70, 40, 20, 0.262); }
+.hdr-in { position: relative; height: 100%; max-width: calc(var(--max) + 2 * var(--side)); margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 0 var(--side); }
+.skip { position: absolute; z-index: 70; left: 12px; top: 8px; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 22px; background: var(--ball); color: var(--ball-ink); font-weight: 700; font-size: 16px; transform: translateY(calc(-100% - 20px)); }
+.skip:focus, .skip:focus-visible { transform: none; outline-offset: 2px; }
+.logo { display: flex; align-items: center; gap: 10px; flex: none; min-height: 44px; }
+.logo svg { width: 28px; height: 28px; color: var(--ink); }
+.logo .dot { fill: var(--ball); }
+.logo b { font-weight: 700; font-size: 17px; letter-spacing: .2em; }
+.nav { display: flex; gap: 2px; margin-left: 14px; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; font-size: 16px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: background-color .2s; }
+.nav a:hover { background: rgba(11, 15, 82, 0.046); }
+.nav a[aria-current] { color: var(--ink); background: rgba(11, 15, 82, 0.072); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(70, 40, 20, 0.084); }
+.srch { margin-left: auto; position: relative; width: 290px; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-radius: 22px; background: rgba(255, 255, 255, .78); box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.121); color: var(--ink-2); flex: 0 1 auto; min-width: 0; }
+.srch:focus-within { box-shadow: inset 0 0 0 2px var(--ball); color: var(--ink); }
+.srch svg { width: 18px; height: 18px; flex: none; }
+.srch input { all: unset; flex: 1; min-width: 0; height: 100%; font-size: 16px; color: var(--ink); }
+.srch input::placeholder { color: var(--ink-2); }
+
+.join { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 22px; background: var(--ball); color: var(--ball-ink); font-weight: 700; font-size: 16px; box-shadow: 0 0 0 1px rgba(70, 40, 20, 0.087), 0 8px 26px -8px rgba(216,245,74,.55); flex: none; }
+/* знак «Табло» брендбука Т07 — связка «TENNIS LEAGUE + TS» (assets/img/znak-stroka.svg, tools/znak.py); на узком телефоне — плитки TS */
+.logo .znak { display: block; height: 28px; width: auto; flex: none; }
+/* имя лиги простым текстом: «TS» жирнее и цветом грунта; на грунте (краской) — белым, без крупинок */
+b.ts { font-weight: 800; color: var(--clay-dk); }      /* мелкий текст: тёмный грунт — грунт #B4502A на кремовом даёт 4,3 (нужно 4,5) */
+:is(h1, h2, .hl) b.ts { color: var(--clay); }            /* крупный — грунтом схемы */
+.paint b.ts, .clay b.ts { color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; }
+.logo .znak--ts { display: none; }
+.foot-id .logo .znak { height: 30px; }
+/* «Приложение»: личного раздела на сайте нет — вход, вступление и заявки только в приложении лиги;
+   кнопка ведёт на страницу prilozhenie.html (на телефоне — лаймовая плитка нижней панели) */
+.app-btn { gap: 8px; }
+.app-btn svg { width: 18px; height: 18px; flex: none; }
+.menu-app { display: grid; gap: 10px; }
+.menu-st, .fm-st { display: grid; gap: 10px; justify-items: stretch; }
+.menu-st .store, .fm-st .store { background: #FFFFFF; min-height: 56px; box-shadow: 0 0 0 1px rgba(11, 15, 82, .12), 0 10px 24px -16px rgba(70, 40, 20, .35); }
+.menu-st .store:hover, .fm-st .store:hover { background: #FFFDF8; box-shadow: 0 0 0 2px var(--clay), 0 10px 24px -16px rgba(70, 40, 20, .35); }
+.fm-app { display: grid; gap: 14px; align-content: start; }
+.fm-app h2 { font-size: 34px; font-weight: 800; font-stretch: 75%; text-transform: uppercase; line-height: 1.06; }
+.fm-app p { color: var(--ink-2); font-size: 16px; max-width: 34ch; }
+.fm-st { max-width: 260px; }
+/* «Меню» (до 999 px): <details> — открывается и без скрипта; в нём шесть разделов, язык и приложение лиги */
+.menu { display: none; flex: none; }
+.menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 12px; border-radius: 22px; cursor: pointer; font-size: 16px; font-weight: 600; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.198); }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary svg { width: 20px; height: 20px; }
+.menu[open] > summary { background: var(--ink); color: var(--bg); box-shadow: none; }
+.menu-p { position: absolute; z-index: 2; top: calc(100% + 8px); right: 12px; width: min(420px, calc(100% - 24px)); max-height: calc(100svh - var(--hdr) - 116px); overflow-y: auto; overscroll-behavior: contain;
+  display: grid; gap: 18px; padding: 18px 20px 20px; border-radius: 24px; background-color: #FAF4EC; background-image: var(--a-grain), var(--a-sheen); background-size: 160px 160px, 100% 100%;
+  box-shadow: var(--a-rim), var(--a-edge), 0 30px 60px -20px rgba(70, 40, 20, 0.297); }
+.menu-big { display: grid; }
+.menu-big a { display: flex; align-items: center; min-height: 52px; font-size: 30px; font-weight: 800; font-stretch: 75%; text-transform: uppercase; line-height: 1; border-bottom: 1px solid var(--rule); }
+.menu-big a[aria-current] { color: var(--clay); box-shadow: inset 4px 0 0 var(--ball); padding-left: 14px; }
+
+.tabbar { display: none; }
+
+/* короткая шапка: ширина шапки до 999 px */
+@container hdr (max-width: 999px) {
+  .hdr-in { gap: 8px; padding: 0 12px; }
+  .nav, .join { display: none; }
+  .menu { display: block; }
+  .logo { gap: 8px; }
+  .logo svg { width: 26px; height: 26px; }
+  .logo .znak { height: 24px; }
+  .logo b { font-size: 16px; letter-spacing: .14em; }
+  .srch { width: auto; flex: 1 1 auto; max-width: 440px; padding: 0 14px; gap: 8px; margin-left: auto; }
+
+}
+/* до 479 px связка не помещается рядом с поиском и «Меню» — в шапке одни плитки TS (брендбук: «в тесных местах — одни плитки») */
+@container hdr (max-width: 479px) {
+  .logo .znak--h { display: none; }
+  .logo .znak--ts { display: block; height: 28px; }
+}
+/* до 599 px поиск — круглая кнопка; нажали — поле раскрывается на всю шапку (без скрипта, по фокусу) */
+@container hdr (max-width: 599px) {
+  .srch { flex: none; width: 44px; padding: 0; justify-content: center; }
+  .srch input { position: absolute; inset: 0; padding-left: 44px; opacity: 0; cursor: pointer; }
+  .srch:focus-within { position: absolute; z-index: 3; left: 12px; right: 12px; width: auto; padding: 0 14px; justify-content: flex-start; background: #FAF6EF; }
+  .srch:focus-within input { position: static; padding: 0; opacity: 1; cursor: text; }
+}
+/* до 359 px «Меню» — значок (слово остаётся для чтения с экрана) */
+@container hdr (max-width: 359px) {
+  .menu > summary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .menu > summary { width: 44px; padding: 0; justify-content: center; }
+
+}
+/* 1000–1199 px: шапка с разделами, но плотнее (поля страницы 32 px) */
+@container hdr (min-width: 1000px) and (max-width: 1199px) {
+  .hdr-in { gap: 8px; }
+  .nav { margin-left: 2px; }
+  .nav a { padding: 0 9px; font-size: 15px; }
+  .srch { width: auto; flex: 1 1 200px; min-width: 120px; max-width: 290px; padding: 0 14px; gap: 8px; }
+
+  .login, .join { padding: 0 16px; }
+  .logo .znak { height: 24px; }
+}
+
+/* ---------- общие кусочки ---------- */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-2); }
+.crumbs a { color: var(--ink); display: inline-block; min-width: 44px; text-align: center; padding: 13px 8px; margin: -13px -8px; }   /* цель для пальца 44 × 44, строка не растёт */
+.crumbs a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.crumbs i { font-style: normal; opacity: .8; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 22px; border: 0; cursor: pointer; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--ink); background: rgba(11, 15, 82, 0.039); box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.143); }
+.chip:hover { background: rgba(11, 15, 82, 0.065); }
+.chip[aria-pressed="true"], .chip[aria-selected="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+.chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--tc, var(--ink-2)); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 26px; border-radius: 26px; font-size: 17px; font-weight: 700; border: 0; cursor: pointer; }
+.btn--line { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
+.btn--line:hover { background: var(--ink); color: var(--bg); }
+.btn--ball { background: var(--ball); color: var(--ball-ink); }
+.arrow { display: inline-block; transition: transform .2s; }
+a:hover .arrow { transform: translateX(4px); }
+/* тип материала: точка цвета покрытия */
+.t-res { --tc: #D2693A; } .t-ann { --tc: #6E9BD8; } .t-dec { --tc: #656789; }   .t-obj { --tc: #2D3166; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.meta .ty { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+.meta .ty::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--tc, var(--ink-2)); }
+/* заголовок блока: слово слева, справа — ссылка «Все …» или подпись; место мяча — в зазоре между ними (на телефоне — под словом, справа) */
+.sec-h { display: flex; align-items: end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+.sec-h h2 { font-size: clamp(56px, 8.4vw, 132px); min-width: 0; overflow-wrap: anywhere; }
+.sec-h .aside { padding-bottom: 8px; }
+.sec-h .ball-spot { margin-left: auto; margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .sec-h { align-items: center; }
+  .sec-h > h2, .sec-h > h3 { flex: 1 0 100%; }
+  .sec-h .aside { order: 2; flex: 1 1 0; min-width: 0; padding-bottom: 0; }
+  .sec-h .ball-spot { order: 3; margin-bottom: 0; }
+}
+.more-link { display: inline-flex; align-items: flex-end; gap: 10px; min-height: 44px; font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--ink); border-bottom: 2px solid var(--clay-hi); padding: 14px 0 3px; margin-top: -14px; }
+
+/* ---------- карточки материалов (новости, другие новости, главная) ---------- */
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+@media (max-width: 999px) and (min-width: 641px) { .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; } }
+
+.nc a { display: grid; gap: 18px; align-content: start; height: 100%; }
+.nc-media { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 12px; background: var(--card); }
+.nc-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.nc a:hover .nc-media img { transform: scale(1.035); }
+.nc-txt { display: grid; gap: 10px; }
+.nc-t { font-size: 27px; font-weight: 800; font-stretch: 75%; line-height: 1.05; }
+.nc a:hover .nc-t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--clay-hi); }
+.nc-l { color: var(--ink-2); font-size: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nc--wide .nc-media { aspect-ratio: 16 / 9; }
+.nc--wide .nc-t { font-size: 40px; line-height: 1; }
+.nc--wide .nc-l { font-size: 18px; }
+/* обложки нет — афиша турнира краской на грунте */
+/* слова афиши — от размера самой карточки (@container): на любой ширине и любой форме карточки слова целиком над линией */
+.nc-media.nc-poster { container-type: size; background: url('../assets/img/clay.webp') 0 0 / 720px 720px repeat, var(--clay); }
+.nc-poster .pn { position: absolute; left: 6cqw; top: 7cqh; font-size: min(15cqw, 21cqh); line-height: .84; }
+.nc-poster .py { position: absolute; left: 5.4cqw; top: calc(7cqh + min(15cqw, 21cqh) * .92); font-size: min(30cqw, 42cqh); line-height: .8; }
+.nc-poster .pline { left: 0; right: 0; top: 80%; height: max(4px, 1.1cqw); }
+
+/* ---------- плитка матча: табло со счётом ---------- */
+/* имена пар не режутся многоточием: в узкой плитке — в две строки, плитка растёт */
+.m { background: #F4EBDD; border-radius: 12px; box-shadow: 0 16px 30px -16px rgba(30,8,0,.9), 0 0 0 1px rgba(70, 40, 20, 0.122); }
+.m .r { display: flex; align-items: center; gap: 10px; min-height: 39px; padding: 5px 14px 5px 16px; color: var(--ink-3); }
+.m .r:first-child { border-radius: 12px 12px 0 0; } .m .r:last-child { border-radius: 0 0 12px 12px; }
+.m .r + .r { border-top: 1px solid rgba(11, 15, 82, 0.112); }
+.m .nm { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+.m .sc { flex: none; font-size: 30px; line-height: 1; min-width: 18px; text-align: right; white-space: nowrap; }
+/* счёт тай-брейка: маленькая цифра у счёта проигравшего сета (7–6⁵) */
+.m .sc sup { font-size: max(14px, .46em); line-height: 0; vertical-align: .95em; margin-left: 1px; color: inherit; }
+.m .r.w { color: var(--ink); }
+.m .r.w .nm { font-weight: 700; }
+.m .r.ch { box-shadow: inset 5px 0 0 var(--ball); }
+.m .r.ch .sc { color: var(--ball-t); }
+.m--final .r { min-height: 54px; }
+.m--final .nm { font-size: 18px; }
+.m--final .sc { font-size: 44px; }
+.champ { background: var(--ball); color: var(--ball-ink); border-radius: 16px; padding: 20px 20px 22px; display: grid; gap: 10px; box-shadow: 0 18px 40px -16px rgba(216,245,74,.5), 0 0 0 1px rgba(70, 40, 20, 0.07); }
+.champ .cap { color: #2E3A0C; }
+.champ b { font-size: 32px; line-height: 1; overflow-wrap: anywhere; }
+.champ .ch-s { font-size: 24px; color: var(--ball-ink); line-height: 1; }
+
+/* ---------- подвал: карта сайта и надпись лиги краской на грунте ---------- */
+.foot { position: relative; margin-top: 0; background: var(--bg); border-top: 1px solid var(--rule); }
+.foot-in { display: grid; grid-template-columns: 1.15fr 2.6fr; gap: 48px; padding: 72px var(--side) 56px; max-width: calc(var(--max) + 2 * var(--side)); margin: 0 auto; }
+.foot-id p { margin-top: 18px; color: var(--ink-2); font-size: 16px; max-width: 30ch; }
+.foot-id ul { margin-top: 26px; display: grid; gap: 10px; font-size: 17px; }
+.foot-id ul a { border-bottom: 1px solid rgba(11, 15, 82, 0.35); }
+.foot-id ul a:hover { border-color: var(--ink); }
+.foot-map { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 32px; }
+.fm-big { display: grid; gap: 4px; align-content: start; }
+.fm-big a { font-size: 34px; font-weight: 800; font-stretch: 75%; text-transform: uppercase; line-height: 1.06; }
+.fm-big a:hover { color: var(--clay); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--clay-hi); }
+.fm-col h2 { font-size: 34px; font-weight: 800; font-stretch: 75%; text-transform: uppercase; line-height: 1.06; margin-bottom: 10px; }
+.fm-col ul { display: grid; gap: 0; font-size: 16px; color: var(--ink-2); }
+.fm-col ul a { display: inline-flex; align-items: center; min-height: 44px; }
+.fm-col ul a:hover { color: var(--ink); }
+
+.foot-court { position: relative; overflow: hidden; height: clamp(150px, 17vw, 250px); }
+/* «Tennis League TS» краской: размер от ширины окна — слово целиком на любой ширине (низ букв — ровно по краю) */
+.foot-court .w { position: absolute; left: var(--side); bottom: -.04em; font-size: min(calc((100vw - 2 * var(--side)) / 9), 200px); white-space: nowrap; }   /* «TENNIS LEAGUE TS» — 7,2 em: та же доля ширины, что у прежнего имени */
+@media (max-width: 999px) {
+  .foot-in { grid-template-columns: 1fr; gap: 40px; padding-top: 56px; }
+  .foot-id p { max-width: none; }
+}
+.foot-court .pline { left: 0; right: 0; top: 30px; height: 7px; }
+.foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 18px var(--side) 22px; font-size: 14px; color: var(--ink-2); max-width: calc(var(--max) + 2 * var(--side)); margin: 0 auto; }
+
+/* ================== телефон и планшет (до 999 px): шапка короткая, нижняя панель, подвал над панелью ================== */
+@media (max-width: 1199px) { :root { --side: 32px; } }
+@media (max-width: 999px) {
+  :root { --hdr: 56px; }
+  html { scroll-padding-bottom: 104px; }
+  /* нижняя панель — как у приложения (app-grunt, «Сегодня»): светлая стеклянная капсула с тремя разделами и отдельная лаймовая
+     плитка «Приложение»; отступ от краёв экрана 12 px и от низа с безопасной зоной телефона; подписи — не ближе 8 px к краю ячейки */
+  .tabbar { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 480px; margin: 0 auto; height: 64px; display: flex; gap: 8px; }
+  .foot-bottom { padding-bottom: 104px; }
+}
+.tabbar .tb-nav { position: relative; flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 4px; border-radius: 32px;
+  background-color: rgba(255, 253, 249, .8); background-image: var(--a-grain), var(--a-sheen); background-size: 160px 160px, 100% 100%;
+  -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 0 0 1px rgba(11, 15, 82, .08), 0 16px 34px -14px rgba(70, 40, 20, .38); }
+.tabbar a { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; border-radius: 28px; color: var(--ink-2);
+  font-size: 13px; font-weight: 600; font-stretch: 90%; line-height: 1.1; transition: background-color .2s, color .2s; }
+.tabbar a span { white-space: nowrap; }
+.tabbar svg { width: 22px; height: 22px; flex: none; }
+.tabbar .tb-nav a[aria-current] { color: var(--ink); background: #FFFFFF; box-shadow: 0 1px 1px rgba(70, 40, 20, .1), 0 6px 16px -8px rgba(70, 40, 20, .35); }
+.tabbar .tb-app { flex: none; padding: 0 12px; border-radius: 32px; background: var(--ball); color: var(--ball-ink); font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 0 0 1px rgba(63, 101, 0, .2), 0 16px 32px -14px rgba(63, 101, 0, .5); }
+.tabbar .tb-app[aria-current] { box-shadow: inset 0 0 0 2px var(--ball-ink), 0 16px 32px -14px rgba(63, 101, 0, .5); }
+/* казахские подписи длиннее («Жаңалықтар»): кегль на шаг меньше и уже — поля до краёв ячеек не меньше 8 px и на 360 px */
+html[lang="kk"] .tabbar a { font-size: 12px; font-stretch: 82%; }
+html[lang="kk"] .tabbar .tb-app { padding: 0 11px; }
+
+/* ================== телефон: общее ================== */
+@media (max-width: 640px) {
+  :root { --side: 20px; }   /* поля на телефоне — 20 px (слово владельца 27.11, 16:45) */
+  body { font-size: 16px; }
+  .crumbs { font-size: 14px; letter-spacing: .1em; }
+  .chip { padding: 0 14px; }
+  .sec-h h2 { font-size: var(--t-sect); }
+  .g3, .g2 { grid-template-columns: 1fr; gap: 40px; }
+  .nc-t, .nc--wide .nc-t { font-size: 28px; }
+  .nc--wide .nc-media { aspect-ratio: 3 / 2; }
+  .m .r { min-height: 44px; }
+  .m .nm { font-size: 17px; }
+  .m--final .r { min-height: 56px; }
+  .champ b { font-size: 30px; }
+  .foot-in { grid-template-columns: 1fr; gap: 36px; padding: 48px var(--side) 32px; }
+  .foot-map { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .fm-big a, .fm-col h2 { font-size: 30px; }
+  .foot-court { height: 150px; }
+  .foot-court .w { display: grid; font-size: min(66px, calc((100vw - 2 * var(--side)) / 5.2)); line-height: .8; bottom: -.04em; }
+  .foot-court .pline { top: 22px; height: 5px; }
+}
+@media (max-width: 759px) {
+  .fm-act, .fm-app { grid-column: 1 / -1; grid-template-columns: 1fr; }
+  .fm-st { max-width: none; }
+
+}
+
+/* ##################################################################### news */
+/* «Новости» — список. Первая страница раздела — афиша на грунте (.poster), под ней отборы; первый материал — афиша на грунте. */
+.nh-count { display: flex; align-items: flex-end; gap: 14px; padding-bottom: 2px; }
+.nh-count b { font-size: clamp(56px, 8.6vw, 128px); line-height: .78; color: var(--paint); }
+.nh-count span { font-size: 19px; color: #FFF6EA; font-weight: 700; line-height: 1.2; padding-bottom: 2px; }
+.filters { margin-top: 0; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.f-types { display: flex; gap: 8px; flex-wrap: wrap; }
+.f-sel { display: flex; gap: 10px; align-items: center; }
+
+.sel { position: relative; display: block; min-width: 0; }
+.sel select { -webkit-appearance: none; appearance: none; height: 44px; min-width: 168px; max-width: 100%; padding: 0 40px 0 16px; border-radius: 22px; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, .78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23F2F5F1' stroke-width='1.8'/%3E%3C/svg%3E") right 16px center / 12px 8px no-repeat;
+  color: var(--ink); box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.143); font: 600 15px 'Ubuntu Sans', sans-serif; }
+.sel select option { background: #FEFEFD; color: var(--ink); }
+
+/* первый материал — афиша */
+.lead { display: grid; grid-template-columns: 1.5fr 1fr; margin-top: 30px; }
+.lead-art { position: relative; min-height: 540px; overflow: hidden; border-radius: 14px 0 0 14px; isolation: isolate; }
+.lead-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 70% at 70% 40%, rgba(255,214,170,.14), transparent 70%), linear-gradient(90deg, rgba(244, 235, 221, 0) 70%, rgba(244, 235, 221, 0.35)); }
+.la-w { position: absolute; left: 44px; top: 40px; display: grid; z-index: 1; }
+.la-1 { font-size: clamp(80px, 10.6vw, 158px); }
+.la-2 { font-size: clamp(150px, 21.5vw, 318px); line-height: .76; margin-left: -.03em; }
+.lead-art .pl-a { left: 0; right: 0; top: 86%; height: 9px; }
+.lead-art .pl-b { left: 58%; width: 9px; top: calc(86% - 26px); height: 26px; }
+.lead-art .pl-c { right: 9%; width: 9px; top: 86%; bottom: 0; }
+.la-ball { left: 74%; top: 54%; z-index: 2; }
+.lead-txt { background: var(--card); border-radius: 0 14px 14px 0; padding: 40px 44px 36px; display: flex; flex-direction: column; gap: 18px; justify-content: flex-end; }
+.lead-t { font-size: clamp(34px, 3.3vw, 48px); }
+.lead-t a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--clay-hi); }
+.lead-l { font-size: 19px; color: var(--ink-2); max-width: 40ch; }
+.lead-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 12px 30px; padding: 18px 0; margin: 4px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.lead-facts dt { font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.lead-facts dd { font-size: 32px; line-height: 1; margin-top: 8px; white-space: nowrap; }
+.lead-txt .more-link { align-self: flex-start; }
+
+.grid { margin-top: 64px; display: grid; gap: 56px; }
+/* пять карточек первой страницы: на компьютере 3 + (широкая на две трети + 1); на планшете 2 + 2 + широкая; на телефоне столбиком */
+.ng { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 56px 32px; }
+.ng > .nc { grid-column: span 2; }
+.ng > .nc--wide { grid-column: span 4; }
+
+/* раньше: строки афиши с крупной датой */
+.listing { margin-top: 88px; }
+.listing--only { margin-top: 48px; }
+.listing > h2 { margin-bottom: 14px; }
+.nl { border-top: 2px solid var(--ink); }
+.nr a { display: grid; grid-template-columns: 178px 1fr 40px; gap: 28px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+.rd { display: grid; align-content: center; }
+.rd-d { font-size: 60px; line-height: .82; }
+.rd-y { font-size: 15px; font-weight: 700; letter-spacing: .16em; color: var(--ink-2); margin-top: 8px; }
+.nr-txt { display: grid; gap: 7px; }
+.nr-t { font-size: 25px; font-weight: 800; font-stretch: 80%; line-height: 1.12; }
+.nr-l { color: var(--ink-2); font-size: 16px; }
+.nr .arrow { font-size: 28px; color: var(--ink-2); justify-self: end; }
+.nr a:hover .nr-t { text-decoration: underline; text-decoration-color: var(--clay-hi); text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.nr a:hover .arrow { color: var(--ink); }
+
+/* о лиге пишут: полоса грунта */
+.press { position: relative; margin-top: 112px; padding: 64px 0 76px; }
+.press::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22,8,2,.22), rgba(22,8,2,.34)); }
+.press .wrap { position: relative; }
+.press-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.press-h h2 { font-size: clamp(64px, 9.4vw, 146px); }
+.press-h .cap { color: #FFE7D6; padding-bottom: 10px; }
+.press-list { margin-top: 38px; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 3px solid var(--paint); }
+.press-list li + li a { border-left: 1px solid rgba(255,235,220,.32); padding-left: 20px; }
+.press-list a { display: grid; gap: 12px; align-content: start; padding: 22px 20px 6px 0; height: 100%; }
+.pr-src { font-size: 32px; color: var(--paint); }
+.pr-t { font-size: 17px; font-weight: 600; color: #FFF7F0; line-height: 1.35; }
+.pr-d { font-size: 14px; color: #FFE7D6; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.press-list a:hover .pr-t { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 1100px) and (min-width: 641px) {
+  .lead { grid-template-columns: 1fr; }
+  .lead-art { border-radius: 14px 14px 0 0; min-height: 440px; }
+  .lead-txt { border-radius: 0 0 14px 14px; }
+  .press-list { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 999px) and (min-width: 641px) {
+  .ng { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 24px; }
+  .ng > .nc, .ng > .nc--wide { grid-column: span 1; }
+  .ng > .nc--last { grid-column: 1 / -1; }
+  .ng > .nc--last .nc-media { aspect-ratio: 16 / 9; }
+  .ng > .nc--wide .nc-media { aspect-ratio: 3 / 2; }
+  .ng > .nc--wide .nc-t { font-size: 27px; line-height: 1.05; }
+}
+
+@media (max-width: 640px) {
+  .nh-count { gap: 8px; }
+  .nh-count b { font-size: 52px; }
+  .nh-count span { font-size: 19px; }
+  .filters { padding: 12px 0; display: grid; gap: 10px; }
+  .f-types { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--side)); padding: 0 var(--side); scrollbar-width: none; }
+  .f-types::-webkit-scrollbar { display: none; }
+  .f-sel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .f-sel .sel--tour, .f-sel .input--sm { grid-column: 1 / -1; }
+  .f-sel .input--sm { width: 100%; min-width: 0; }
+  .sel select { width: 100%; min-width: 0; }
+  .ng { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .ng > .nc, .ng > .nc--wide { grid-column: auto; }
+  .lead { grid-template-columns: 1fr; margin-top: 18px; }
+  .lead-art { min-height: 286px; border-radius: 12px 12px 0 0; }
+  .la-w { left: 18px; top: 20px; }
+  .la-1 { font-size: 66px; }
+  .la-2 { font-size: 150px; }
+  .la-ball { display: none; }   /* один мяч на экран: на телефоне он уже лежит на афише раздела выше */
+  .lead-art .pl-a { top: 84%; height: 6px; }
+  .lead-art .pl-b { width: 6px; height: 18px; top: calc(84% - 18px); }
+  .lead-art .pl-c { width: 6px; }
+  .lead-txt { border-radius: 0 0 12px 12px; padding: 20px 18px 24px; gap: 14px; }
+  .lead-t { font-size: 32px; }
+  .lead-l { font-size: 17px; }
+  .lead-facts { grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .lead-facts div:last-child { grid-column: 1 / -1; }
+  .lead-facts dd { font-size: 28px; }
+  .grid { margin-top: 44px; gap: 40px; }
+  .listing { margin-top: 64px; }
+  .nr a { grid-template-columns: 86px 1fr; gap: 16px; padding: 18px 0; align-items: start; }
+  .nr .arrow { display: none; }
+  .rd-d { font-size: 36px; }
+  .rd-y { font-size: 14px; margin-top: 4px; letter-spacing: .1em; }
+  .nr-t { font-size: 21px; }
+  .nr-l { font-size: 15px; }
+
+  .press { margin-top: 72px; padding: 44px 0 52px; }
+  .press-h h2 { font-size: 64px; }
+  .press-list { grid-template-columns: 1fr; margin-top: 24px; }
+  .press-list li + li a { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255,235,220,.32); }
+  .press-list a { padding: 18px 0; }
+  .pr-src { font-size: 28px; }
+}
+
+/* ##################################################################### article */
+/* Новость — журнальная статья: обложка-афиша на весь экран, колонка текста 60–75 знаков, итоги — плакатом на грунте. */
+.opener { position: relative; height: 100svh; min-height: 640px; max-height: 1040px; overflow: hidden; display: flex; align-items: flex-end; isolation: isolate; }
+
+.opener::after { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(244, 235, 221, 0.62) 0, rgba(244, 235, 221, 0.08) 17%, rgba(244, 235, 221, 0) 32%, rgba(244, 235, 221, 0.6) 52%, rgba(244, 235, 221, 0.92) 70%, #F4EBDD 100%),
+              linear-gradient(90deg, rgba(244, 235, 221, 0.45), rgba(244, 235, 221, 0) 60%); }
+.op-in { position: relative; width: 100%; padding-bottom: 50px; display: grid; gap: 16px; }
+.op-t { font-size: clamp(56px, 6.6vw, 96px); max-width: 15.5em; text-wrap: balance; }
+
+.body { display: grid; grid-template-columns: 196px minmax(0, 680px) 300px; column-gap: 72px; justify-content: center; padding-top: 48px; }
+.rail-l { grid-column: 1; grid-row: 1 / span 40; }
+.rail-l .share { position: sticky; top: calc(var(--hdr) + 32px); }
+.txt { grid-column: 2; }
+.rail-r { grid-column: 3; grid-row: 1 / span 3; }
+.duo, .res, .fig--wide, .pull { grid-column: 2 / 4; }
+
+.txt p { font-size: 19px; line-height: 1.64; margin: 0 0 22px; color: #1A1E5A; }
+.txt .vvod { font-size: 25px; line-height: 1.42; font-weight: 500; color: var(--ink); margin-bottom: 30px; }
+.dropcap::first-letter { float: left; font-size: 112px; line-height: .78; font-weight: 800; font-stretch: 75%; color: var(--clay-hi); margin: 8px 14px 0 -2px; }
+
+.pl { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--clay-hi); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.pl:hover { color: var(--clay); text-decoration-color: var(--clay-hi); }
+.next { padding-top: 22px; border-top: 1px solid var(--rule); color: var(--ink) !important; font-weight: 500; }
+
+/* поделиться */
+.share { display: grid; gap: 10px; justify-items: start; }
+.sh-b { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 12px; border-radius: 22px; border: 0; cursor: pointer; background: rgba(11, 15, 82, 0.039); box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.143); font-size: 15px; font-weight: 600; }
+.sh-b svg { width: 20px; height: 20px; }
+.sh-b:hover { background: rgba(11, 15, 82, 0.078); }
+
+/* карточка турнира */
+.tcard { position: sticky; top: calc(var(--hdr) + 32px); background: var(--card); border-radius: 18px; padding: 24px 24px 26px; box-shadow: var(--a-rim), var(--a-edge), var(--a-shadow); display: grid; gap: 4px; container-type: inline-size; }
+/* название турнира — от ширины карточки: самое длинное слово («Итоговый») помещается целиком */
+.tc-n { font-size: min(64px, 20cqw); margin-top: 10px; overflow-wrap: break-word; }
+.tc-y { font-size: min(64px, 20cqw); color: var(--clay); }
+.tc-d { margin: 18px 0 20px; display: grid; gap: 12px; }
+.tc-d dt { font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.tc-d dd { font-size: 17px; font-weight: 600; }
+.tc-go { width: 100%; height: 48px; font-size: 16px; }
+
+/* фото внутри текста */
+.fig img { width: 100%; height: auto; border-radius: 12px; }
+.fig figcaption { margin-top: 10px; font-size: 15px; color: var(--ink-2); line-height: 1.4; }
+
+/* итоги категорий — плакат на грунте */
+.res { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 16px; overflow: hidden; margin: 8px 0 44px; }
+.res::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22,8,2,.12), rgba(22,8,2,.3)); }
+
+/* другие новости (карточки как в «Новостях») */
+.others .sec-h { margin-bottom: 36px; }
+.foot { margin-top: 120px; }
+
+/* статья: с 1280 — три колонки; 1000–1279 — текст и карточка турнира; 641–999 — одна колонка до 680 px */
+@media (max-width: 1279px) and (min-width: 1000px) {
+  .body { grid-template-columns: minmax(0, 680px) 280px; column-gap: 48px; }
+  .rail-l { grid-column: 1 / -1; grid-row: auto; margin-bottom: 24px; }
+  .rail-l .share { position: static; display: flex; flex-wrap: wrap; align-items: center; }
+  .txt { grid-column: 1; } .rail-r { grid-column: 2; grid-row: 2 / span 3; }
+  .duo, .res, .fig--wide, .pull { grid-column: 1 / -1; }
+}
+@media (max-width: 999px) and (min-width: 641px) {
+  .body { grid-template-columns: minmax(0, 680px); }
+  .rail-l, .txt, .rail-r { grid-column: 1; grid-row: auto; }
+  .rail-l { margin-bottom: 26px; }
+  .rail-l .share { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .rail-l .share .cap { margin-right: auto; }
+  .rail-r { margin: 6px 0 0; }
+  .tcard { position: static; }
+}
+
+@media (max-width: 640px) {
+  .opener { height: auto; min-height: 0; max-height: none; padding-top: calc(var(--top) + 268px); }
+
+  .opener::after { background: linear-gradient(180deg, rgba(244, 235, 221, 0.6) 0, rgba(244, 235, 221, 0) 90px, rgba(244, 235, 221, 0) 230px, rgba(244, 235, 221, 0.82) 360px, #F4EBDD 470px); }
+  .op-in { padding-bottom: 6px; gap: 14px; }
+  .op-t { font-size: 46px; line-height: .98; }
+
+  .body { grid-template-columns: minmax(0, 1fr); padding-top: 26px; }
+  .rail-l, .txt, .rail-r, .duo, .res, .fig--wide, .pull { grid-column: 1; grid-row: auto; }
+  .rail-l { margin-bottom: 26px; }
+  .rail-l .share { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .rail-l .share .cap { margin-right: auto; }
+  .sh-b span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sh-b { width: 46px; height: 46px; padding: 0; justify-content: center; }
+
+  .rail-r { margin: 6px 0 36px; }
+  .tcard { position: static; }
+  .txt p { font-size: 17px; line-height: 1.6; }
+  .txt .vvod { font-size: 21px; }
+  .dropcap::first-letter { font-size: 90px; }
+
+  .res { grid-template-columns: 1fr; margin: 4px calc(-1 * var(--side)) 36px; border-radius: 0; }
+
+  .foot { margin-top: 80px; }
+}
+
+/* ##################################################################### tournament */
+/* Турнир TS CUP 7: афиша раздела на грунте (.poster: название краской за задней линией, мяч в корте), чемпионы, сетка-табло. */
+.tour { position: relative; }
+/* название турнира — в две строки: название / номер; размер от ширины — длинное («Итоговый TS CUP», «Forbes Cup Open») переносится и помещается */
+.tt { font-size: min(calc((100vw - 2 * var(--side)) / 5.4), 200px); line-height: .82; margin: 4px 0 0 -.03em; display: grid; justify-items: start; overflow-wrap: anywhere; }
+.tt-k { font-size: 1.36em; line-height: .78; }
+.pst-when { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; font-size: 21px; font-weight: 700; color: #FFF7F0; }
+.pst-when span + span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: rgba(255,247,240,.7); margin: 0 14px 4px 0; vertical-align: middle; }
+.pst-when .st-done { height: 34px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 17px; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; background: rgba(244, 235, 221, 0.78); color: var(--ink); }
+.pst-when .st-done + span::before { display: none; }
+
+/* чемпионы — полоса афиши */
+.champs { background: var(--bg); border-bottom: 1px solid var(--rule); }
+.ch-in { display: grid; grid-template-columns: 1fr 1fr; }
+.chc { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 10px 24px; padding: 28px 40px 30px 0; min-width: 0; }
+.chc + .chc { padding-left: 40px; padding-right: 0; border-left: 1px solid var(--rule); }
+.chc .cap { grid-column: 1 / -1; color: var(--ink-2); }
+.chc .cap::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ball); margin-right: 10px; vertical-align: 1px; }
+/* имена чемпионов переносятся (двойная фамилия — по дефису), строку не держим */
+.ch-n { font-size: clamp(32px, 3.7vw, 54px); align-self: end; min-width: 0; overflow-wrap: anywhere; }
+.ch-f { display: grid; justify-items: end; align-content: end; gap: 6px; }
+.ch-s { font-size: clamp(60px, 7.6vw, 112px); line-height: .78; color: var(--ink-2); white-space: nowrap; }
+.ch-s em { font-style: normal; color: var(--ball-t); }
+.ch-o { font-size: 15px; color: var(--ink-2); text-align: right; line-height: 1.3; }
+.chc:hover .ch-n { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--ball-t); }
+
+/* разделы турнира — полоса, которая листается пальцем (задумано) */
+.tnav { position: sticky; top: var(--top); z-index: 40; background: rgba(244, 235, 221, 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--rule); }
+.tnav .wrap { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-top: 8px; padding-bottom: 8px; }
+.tnav .wrap::-webkit-scrollbar { display: none; }
+.tnav a { flex: none; height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 22px; font-size: 16px; font-weight: 600; color: var(--ink); }
+.tnav a:hover { background: rgba(11, 15, 82, 0.046); }
+.tnav a[aria-current] { color: var(--bg); background: var(--ink); }
+
+/* паспорт */
+.pass-l { display: grid; grid-template-columns: repeat(7, auto); justify-content: space-between; gap: 18px 26px; padding: 30px 0 32px; border-bottom: 1px solid var(--rule); }
+.pass-l dd { font-size: 19px; font-weight: 600; margin-top: 6px; }
+
+/* сетки */
+.dr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-top: 64px; padding-bottom: 26px; }
+.dr-head h2 { font-size: var(--t-sect); }
+.dr-tabs { display: flex; gap: 8px; padding-bottom: 10px; flex-wrap: wrap; }
+.cat { position: relative; padding: 30px 0 52px; isolation: isolate; }
+/* подписи на грунте — только на затемнённом грунте (контраст 4,5 и на светлых крупинках) */
+.cat::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(22,8,2,.22), rgba(22,8,2,.34)); }
+.cat--m::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: var(--crumbs) 0 0 / 220px 220px, var(--paint); opacity: .93; }
+.cat-h { display: flex; align-items: baseline; gap: 10px 28px; flex-wrap: wrap; }
+.cat-h h3 { font-size: var(--t-block); overflow-wrap: anywhere; }
+.cat-sub { color: #FFE7D6; }
+/* с 1000 px — сетка-табло в пять колонок равной высоты: плитка следующего круга встаёт посередине своей пары */
+.br { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 14px; margin-top: 20px; align-items: stretch; }
+.br-col { display: flex; flex-direction: column; min-width: 0; }
+.br-h { min-height: 28px; color: #FFE7D6; }
+.br-h span { color: #FFE7D6; }
+.br-ms { flex: 1; min-height: 640px; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
+.br .m .r { min-height: 35px; }
+.br .m .nm { font-size: 15px; }
+.br .m .sc { font-size: 27px; }
+.br .m--final .r { min-height: 50px; }
+.br .m--final .nm { font-size: 16px; }
+.br .m--final .sc { font-size: 42px; }
+.br-champ .br-ms { justify-content: center; }
+.br-champ .champ { margin-top: 12px; }
+.br-champ .champ b { font-size: 26px; }
+.cpath { display: grid; gap: 6px; }
+.cpath li { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border-radius: 18px; background: rgba(244, 235, 221, 0.86); box-shadow: 0 0 0 1px rgba(70, 40, 20, 0.105); min-width: 0; }
+.cpath .cp-0 { font-size: 15px; font-weight: 700; color: var(--ink); }
+.cpath .cp-s { color: var(--ink-2); letter-spacing: .04em; flex: none; min-width: 28px; }
+.cpath b { font-size: 21px; color: var(--ball-t); line-height: 1; flex: none; }
+.cpath .cp-o { flex: 1; font-size: 14px; color: var(--ink); line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+/* группы: по две в ряд с 1200 px, ниже — одной колонкой */
+.groups .sec-h, .players .sec-h, .docs .sec-h, .photos .sec-h, .tnews .sec-h { margin-bottom: 30px; }
+/* у разделов без своего отступа (Разделы, Лига в цифрах, Совет, Менеджмент, В приложении) карточки стояли вплотную к заголовку — воздух как у соседних */
+.sec-h + :is(.lg-tiles, .lg-nums, .pcs, .app-feats) { margin-top: 30px; }
+.lede { max-width: 46ch; color: var(--ink-2); font-size: 17px; }
+.gg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.gcard { background: var(--card); border-radius: 18px; padding: 18px 22px 12px; box-shadow: var(--a-rim), var(--a-edge); min-width: 0; overflow-x: auto; }
+.gc-h { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.gc-l { font-size: 58px; color: var(--clay); line-height: .8; }
+.gt { width: 100%; border-collapse: collapse; }
+.gt th, .gt td { padding: 9px 6px; border-top: 1px solid var(--rule); font-size: 16px; }
+.gt thead th { border-top: 0; font-size: 14px; font-weight: 700; color: var(--ink-2); padding-top: 4px; padding-bottom: 6px; }
+.gt tbody th { text-align: left; font-weight: 600; }
+.gt .pl-n { display: inline-block; width: 24px; font-size: 19px; }
+.gt .to-gm .pl-n { color: var(--ink); }
+.gt .to-ms .pl-n { color: var(--ink-2); }
+.gt .gp { font-weight: 600; overflow-wrap: break-word; }
+.gt .c { width: 58px; text-align: center; font-size: 20px; font-weight: 800; font-stretch: 75%; }
+.gt .c.wn { color: var(--ink); }
+.gt .c.ls { color: var(--ink-3); font-weight: 600; }
+.gt .c.x { background: repeating-linear-gradient(135deg, rgba(11, 15, 82, 0.033) 0 6px, transparent 6px 12px); }
+.gt .pt, .gt .pc { text-align: right; width: 54px; font-size: 20px; font-weight: 800; font-stretch: 75%; }
+.gt .pc { color: var(--ink-2); width: 70px; font-weight: 600; }
+.gc-ch { font-style: normal; font-size: 14px; font-weight: 700; background: var(--ball); color: var(--ball-ink); border-radius: 10px; padding: 2px 8px; margin-left: 8px; vertical-align: 1px; white-space: nowrap; }
+
+/* участники */
+.pt-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.ptab { width: 100%; border-collapse: collapse; }
+.ptab th, .ptab td { padding: 12px 8px; border-top: 1px solid var(--rule); font-size: 16px; text-align: left; vertical-align: baseline; }
+.ptab thead th { border-top: 0; border-bottom: 2px solid var(--ink); font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.ptab tbody th { font-weight: 500; overflow-wrap: break-word; }
+.ptab .pl { color: var(--ink); text-decoration: none; }
+.ptab .pl:hover { text-decoration: underline; text-decoration-color: var(--clay-hi); }
+.ptab .amp { color: var(--ink-3); }
+.ptab .no { width: 40px; font-size: 20px; color: var(--ink-2); }
+.ptab .gr { width: 44px; text-align: center; font-size: 19px; }
+.ptab .kp, .ptab .bl { text-align: right; font-size: 19px; width: 68px; }
+.ptab .bl { width: 78px; }
+.ptab .it { width: auto; font-size: 15px; color: var(--ink-2); padding-left: 18px; }
+.ptab .it-c { color: var(--ink-2); }
+.ptab tr.ch .it-s { background: var(--ball); color: var(--ball-ink); font-weight: 700; padding: 1px 8px; border-radius: 10px; }
+.ptab tr.fi .it-s { color: var(--ink); font-weight: 700; }
+
+/* документы, фото, новости турнира */
+.dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.dl li { position: relative; display: grid; gap: 10px; align-content: start; padding: 22px 24px 24px; border-radius: 18px; background: var(--card); box-shadow: var(--a-rim), var(--a-edge); }
+.dl .dn { font-size: 64px; line-height: .8; color: var(--clay); }
+.dl svg { position: absolute; right: 22px; top: 22px; width: 28px; height: 28px; color: var(--ink-2); }
+.dl .dt { font-size: 24px; font-weight: 800; font-stretch: 75%; text-transform: uppercase; line-height: 1; overflow-wrap: anywhere; }
+
+.ph { display: grid; grid-template-columns: 1.5fr 1fr 1fr .62fr; gap: 14px; }
+.ph img { width: 100%; height: 320px; object-fit: cover; border-radius: 12px; filter: saturate(.92); }
+
+/* 1000–1279: четыре круга в ряд, путь чемпионов и чемпионы — строкой ниже (в пять колонок имена не помещаются) */
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .br:not(.br--stack) { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 24px; }
+  .br:not(.br--stack) .br-champ { grid-column: 1 / -1; }
+  .br:not(.br--stack) .br-champ .br-ms { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 14px 24px; align-items: start; }
+  .br:not(.br--stack) .br-champ .champ { margin-top: 0; }
+  .br:not(.br--stack) .cpath { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1199px) {
+  .gg { grid-template-columns: minmax(0, 1fr); }
+  .pass-l { grid-template-columns: repeat(4, auto); justify-content: start; }
+  .pt-wrap { grid-template-columns: 1fr; }
+}
+/* до 999 px сетка — сверху вниз на тёмном стекле, одним пальцем: финал первым, потом полуфиналы… (как на телефоне) */
+@media (max-width: 999px) {
+  .ch-in { grid-template-columns: 1fr; }
+  .chc, .chc + .chc { padding: 22px 0 20px; border-left: 0; }
+  .chc + .chc { border-top: 1px solid var(--rule); }
+  .br { display: flex; flex-direction: column; gap: 22px; margin-top: 24px; max-width: 640px; padding: 16px 14px 18px; border-radius: 20px;
+    --ink: #0B0F52; --ink-2: #3F4370; --ink-3: #595C81;   /* на телефоне сетка — светлая карточка поверх грунта: текст тёмно-синий */
+    background-color: rgba(250, 245, 237, 0.86); background-image: var(--a-grain), var(--a-sheen); background-size: 160px 160px, 100% 100%;
+    -webkit-backdrop-filter: var(--s-filter); backdrop-filter: var(--s-filter); box-shadow: var(--a-rim), var(--a-edge), var(--a-shadow); }
+  .br-col[data-st="Финал"] { order: 1; } .br-col[data-st="1/2"] { order: 2; } .br-col[data-st="1/4"] { order: 3; } .br-col[data-st="1/8"] { order: 4; } .br-champ { order: 0; }
+  .br-h { min-height: 0; margin-bottom: 10px; color: var(--ink-2); }
+  .br-h span { color: var(--ink-2); }
+  .br-ms { min-height: 0; display: grid; gap: 10px; }
+  .br .m .r { min-height: 44px; }
+  .br .m .nm { font-size: 17px; }
+  .br .m .sc { font-size: 30px; }
+  .br .m--final .r { min-height: 56px; }
+  .br-champ .champ { margin-top: 4px; }
+  .br-champ .champ b { font-size: 30px; }
+  .cpath li { min-height: 40px; }
+  .ph { grid-template-columns: 1fr 1fr; }
+  .ph img { height: 220px; }
+  .dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .pst-when { font-size: 19px; gap: 6px 10px; }
+  .pst-when span + span::before { display: none; }
+  .pst-when span:last-child { flex-basis: 100%; }
+  .pst-when .st-done { height: 30px; font-size: 14px; }
+  .chc, .chc + .chc { grid-template-columns: 1fr; padding: 16px 0 14px; gap: 8px; }
+  .ch-n { font-size: clamp(26px, 9vw, 32px); }
+  .ch-f { grid-template-columns: auto 1fr; justify-items: start; align-items: end; gap: 14px; }
+  .ch-s { font-size: 60px; }
+  .ch-o { font-size: 14px; text-align: left; padding-bottom: 4px; }
+  .tnav a { font-size: 15px; padding: 0 14px; }
+  .pass-l { grid-template-columns: 1fr 1fr; justify-content: stretch; gap: 16px; padding: 24px 0; }
+  .pass-l dd { font-size: 17px; overflow-wrap: anywhere; }
+  .dr-head { padding-top: 56px; padding-bottom: 18px; }
+  .cat { padding: 30px 0 36px; }
+  .gcard { padding: 16px 12px 8px; }
+  .gt th, .gt td { padding: 9px 3px; font-size: 15px; }
+  .gt .c { width: 34px; font-size: 16px; }
+  .gt .pc { display: none; }
+  .gt .pt { width: 26px; }
+  .gt .pl-n { width: 18px; font-size: 17px; }
+  .gc-ch { display: inline-block; margin: 2px 0 0; }
+  .ptab .gr { display: none; }
+  .ptab th, .ptab td { padding: 10px 4px; font-size: 15px; }
+  .ptab .no { width: 28px; font-size: 17px; }
+  .ptab .kp { width: 44px; font-size: 17px; }
+  .ptab .bl { width: 56px; font-size: 17px; }
+  .ptab .it { display: none; }
+  .dl { grid-template-columns: 1fr; gap: 12px; }
+  .ph img { height: 160px; }
+}
+
+/* ##################################################################### home */
+/* Главная под первым экраном. Вверху — заглушка последнего кадра «Мяча» (hero/3-myach-fable/top.html): название краской за
+   задней линией, тонкие ровные линии корта, мяч у задней линии, ровный светлый грунт. Сам первый экран ведёт его исполнитель;
+   от каркаса — чтобы шов не бросался в глаза. Геометрия снята с последних кадров первого экрана (1440, 700, 390 px):
+   компьютер — задняя линия на 49,2 % окна, парные боковые в 2,5 % от края, название 6,94vw от 8,33vw;
+   телефон (у первого экрана — до 700 px) — название сверху на 21 % окна, 13,8vw от 17,2vw, линия под ним, боковые в 5 px от края;
+   одиночные — на 12,5 % ширины парного корта внутрь; мяч — на 3,1vw ниже линии, у 83,5 % ширины. */
+:root { --hh: max(100svh, 640px); --by: calc(var(--hh) * .492); --dl: 2.5%; --sl: 14.4%; --lw: 3px; --bb: 22px; }
+@media (max-width: 700px) { :root { --hh: max(100svh, 600px); --by: calc(var(--hh) * .21 + 26.6vw); --dl: 5px; --sl: calc(5px + (100% - 10px) * .125); --lw: 2px; --bb: 18px; } }
+/* грунт главной — светлее и ровнее, как в последнем кадре первого экрана (#C26440 в корте, #B35C3E за линиями) */
+.court { position: relative; isolation: isolate; background: linear-gradient(rgba(224,131,101,.5), rgba(224,131,101,.5)), url('../assets/img/clay.webp') 0 0 / 720px 720px repeat, var(--clay); }
+.court::before { content: ""; position: absolute; left: 0; right: 0; top: var(--by); bottom: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(70, 40, 20, 0.026) var(--dl), transparent var(--dl), transparent calc(100% - var(--dl)), rgba(70, 40, 20, 0.026) calc(100% - var(--dl))); }
+.court::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 240px; z-index: 0; pointer-events: none; background: var(--bg); }   /* схема 3: корт кончается чётким краем, ниже — кремовый (размыв грунта в кремовый давал грязную полосу) */
+.court > .pline { z-index: 0; background: #FFF3DE; opacity: 1; }
+.court .hb-base { left: var(--dl); right: var(--dl); top: var(--by); height: var(--lw); }
+.court .hb-mark { left: calc(50% - var(--lw) / 2); width: var(--lw); top: var(--by); height: 24px; }
+.court .hb-d, .court .hb-s { width: var(--lw); top: var(--by); bottom: 322px; }
+.court .hb-d1 { left: var(--dl); } .court .hb-d2 { right: var(--dl); }
+.court .hb-s1 { left: var(--sl); } .court .hb-s2 { right: var(--sl); }
+.court .ls-serv { left: var(--sl); right: var(--sl); bottom: 322px; height: var(--lw); }
+
+.hero { position: relative; z-index: 1; height: var(--hh); }
+.hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--by); background: rgba(70, 40, 20, 0.026); pointer-events: none; }
+.hero-dark { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #F4EBDD 0, rgba(244, 235, 221, 0.8) 70px, rgba(244, 235, 221, 0.3) 150px, rgba(244, 235, 221, 0) 260px); }
+/* название — над задней линией: низ букв на 0,35 em выше линии (как в конце первого экрана) */
+.hero-t { position: absolute; left: 8.33vw; bottom: calc(var(--hh) - var(--by) + .27em); display: grid; justify-items: start; font-size: 6.94vw; font-weight: 800; font-stretch: 75%; text-transform: uppercase; line-height: .84; }
+.hero-t .zn-p { height: 1.3em; width: auto; margin-top: .1em; }   /* плитки TS на корте — вариант 06 брендбука: белые плитки, буквы грунтом */
+.hero-ball { position: absolute; z-index: 1; left: calc(83.5vw - var(--bb) / 2); top: calc(var(--by) + 3.1vw - var(--bb) / 2); width: var(--bb); height: var(--bb); }
+.hero-ball img { position: absolute; max-width: none; width: 128%; height: auto; left: -14%; top: -14%; }
+@media (max-width: 700px) {
+  .hero-t { left: 17.2vw; font-size: 13.8vw; bottom: calc(var(--hh) - var(--by) + .26em); }
+  .court .hb-mark { height: 12px; }
+}
+
+/* «Последняя сетка» — внутри одиночного корта, между боковыми линиями; ниже линии подачи грунт уходит в темноту.
+   Грунт под блоком постепенно темнеет: мелкие подписи держат контраст 4,5 и на светлых крупинках. */
+.last { position: relative; z-index: 1; padding: 30px 0 380px; }
+.last .last-in { max-width: none; padding-left: calc(var(--sl) + 44px); padding-right: calc(var(--sl) + 44px); }
+/* слово и место мяча в одной строке, пока слову хватает места (не уже самого длинного слова «Последняя»), иначе место — строкой ниже, справа */
+.last-h { align-items: flex-end; flex-wrap: wrap; }
+.last-ht { flex: 1 1 0%; min-width: min(100%, 5.5em); font-size: clamp(56px, 9.4vw, 140px); }
+.last-h h2 { font-size: 1em; overflow-wrap: normal; }
+.last-sub { margin-top: 16px; font-size: 21px; font-weight: 700; color: #FFF6EA; }
+.last-sub b { color: var(--paint); }
+.last-br { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin-top: 40px; align-items: center; }
+.lb-col { display: grid; gap: 14px; min-width: 0; }
+.lb-h { color: #FFF0E4; }
+.last-br .m .r { min-height: 46px; }
+.last-br .m .nm { font-size: 18px; }
+.last-br .m .sc { font-size: 34px; }
+.last-br .m--final .r { min-height: 60px; }
+.last-br .m--final .sc { font-size: 50px; }
+.last-go { margin-top: 36px; }
+.last-go .btn { height: auto; min-height: 52px; padding: 12px 26px; text-align: center; background: rgba(244, 235, 221, 0.84); box-shadow: 0 0 0 1px rgba(70, 40, 20, 0.14); }
+.last-go .btn:hover { background: var(--ink); color: var(--bg); }
+/* места мяча главной — по размеру мяча первого экрана: 107, 95, 72 px (телефон — 60, 60, 48) */
+.ball-spot.spot-last { --b: 107px; } .ball-spot.spot-news { --b: 95px; } .ball-spot.spot-rat { --b: 72px; }   /* .ball-spot.* — сильнее общего .ball-spot ниже */
+
+.hnews { position: relative; z-index: 1; margin-top: -170px; }
+.hnews .sec-h, .rating .sec-h { margin-bottom: 34px; }
+.hn-g { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; }
+.hn-g > .nc { min-width: 0; }
+.nc--big .nc-media { aspect-ratio: 4 / 3; }
+.nc--big .nc-t { font-size: 40px; line-height: 1; }
+.nc--big .nc-l { font-size: 18px; -webkit-line-clamp: 3; }
+
+/* «Рейтинг»: первое место плакатом, остальные — таблица на тёмном стекле; с 1101 px — в две колонки */
+.rt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 40px; align-items: start; }
+.rt .dense { padding: 4px 22px 10px; }
+.rt-1 { position: relative; display: grid; align-content: end; min-height: 520px; padding: 30px 32px 32px; border-radius: 18px; overflow: hidden; background: var(--card); box-shadow: var(--a-rim), var(--a-edge), var(--a-shadow); isolation: isolate; }
+.rk1 { position: absolute; z-index: -1; right: 22px; top: 0; font-size: 460px; line-height: .8; color: var(--clay); opacity: .92; }
+.rt-n { font-size: clamp(34px, 4.2vw, 62px); overflow-wrap: anywhere; }
+.rt-m { display: grid; gap: 4px; margin-top: 22px; }
+.rt-m b { font-size: 76px; line-height: .85; color: var(--ball-t); }
+.rt-m span { font-size: 16px; color: var(--ink-2); }
+.rt-go { margin-top: 26px; }
+
+@media (max-width: 1199px) {
+  .last-br { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lb-ch { grid-column: 2; }
+}
+@media (max-width: 999px) {
+  .last-br { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .lb-ch { grid-column: auto; }
+}
+@media (max-width: 1100px) {
+  .rt { grid-template-columns: minmax(0, 1fr); }
+  .rt-1 { min-height: 380px; }
+}
+@media (max-width: 999px) {
+  .hn-g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; }
+  .hn-g > .nc--big { grid-column: 1 / -1; }
+  .hn-g > .nc--big .nc-media { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 700px) {
+  .court .hb-s { bottom: auto; height: calc(var(--hh) - var(--by)); }
+  .court .ls-serv { left: var(--dl); right: var(--dl); }
+  .last .last-in { padding-left: var(--side); padding-right: var(--side); }
+}
+@media (max-width: 640px) {
+  .ball-spot.spot-last, .ball-spot.spot-news { --b: 60px; } .ball-spot.spot-rat { --b: 48px; }
+  .last { padding: 10px 0 360px; }
+  .last-ht { font-size: var(--t-sect); }
+  .last-h .ball-spot { margin-bottom: 18px; }
+  .last-sub { font-size: 18px; }
+  .last-br { grid-template-columns: 1fr; gap: 20px; margin-top: 26px; }
+  .lb-ch { grid-column: auto; }
+  .last-go .btn { width: 100%; padding: 12px 18px; }
+  .hnews { margin-top: -150px; }
+  .hn-g { grid-template-columns: 1fr; gap: 40px; }
+  .hn-g > .nc--big .nc-media { aspect-ratio: 4 / 3; }
+  .nc--big .nc-t { font-size: 32px; }
+  .rt { gap: 24px; }
+  .rt .dense { padding: 0 10px 6px; }
+  .rt-1 { min-height: 340px; padding: 22px 20px 24px; }
+  .rk1 { font-size: 300px; right: 14px; }
+  .rt-n { font-size: clamp(32px, 11vw, 48px); }
+  .rt-m b { font-size: 60px; }
+}
+
+/* ##################################################################### каркас: общее новое */
+:root {
+  /* лестница размеров (SYSTEM.md §2) */
+  --t-poster: clamp(96px, 16.4vw, 248px);   /* слово раздела: «Новости», «Вход» */
+  --t-sect: clamp(72px, 10vw, 150px);       /* заголовок блока: «Сетки», «Группы» */
+  --t-block: clamp(52px, 6vw, 96px);        /* надпись на поле: «Grand Masters» */
+  --t-h1: clamp(40px, 5vw, 72px);           /* заголовок страницы строчными */
+  --t-h2: 40px; --t-h3: 27px; --t-lead: 21px; --t-body: 17px; --t-read: 19px; --t-small: 15px; --t-cap: 14px;
+  --r-s: 10px; --r-m: 14px; --r-l: 18px; --r-xl: 24px;
+  --ok: #2F6B12; --danger: #B3261E; --danger-ink: #FFFFFF;
+  /* тёмное матовое стекло для плотных данных (из пробы 3 «Вечернее табло») */
+  --s-fill: rgba(255, 255, 255, 0.9); --s-filter: blur(22px) saturate(110%) brightness(1.03);   /* плотные данные (таблицы) — почти белая карточка */
+  --top: var(--hdr);
+}
+/* на телефоне размер слова — от ширины окна: самое длинное слово раздела («Приложение», «Документы») помещается в 320 px */
+@media (max-width: 640px) { :root { --t-poster: clamp(48px, 18.5vw, 96px); --t-sect: clamp(44px, 16vw, 92px); --t-block: clamp(40px, 13.5vw, 64px); --t-h1: clamp(34px, 10vw, 46px); } }
+.t-poster { font-size: var(--t-poster); } .t-sect { font-size: var(--t-sect); } .t-block { font-size: var(--t-block); }
+.t-h1 { font-size: var(--t-h1); } .t-h2 { font-size: var(--t-h2); }
+.t-lead { font-size: var(--t-lead); }
+
+/* мяч: размеры только классами (на сервере нет встроенных стилей) */
+  .ball--l { --b: clamp(84px, 9vw, 132px); }
+
+/* место мяча (DESIGN.md 14.7): рамка data-ball-spot — середина рамки = где лежит мяч, ширина = его диаметр.
+   Внутри — неподвижный мяч (на грунте, data-ball-spot="clay", — с длинной тенью из Blender); скрипт перелёта первого экрана
+   прячет его, пока ведёт свой мяч (рамке — класс is-flying). Место стоит в потоке страницы — в зазоре заголовка блока или в корте афиши,
+   поэтому не ложится на ссылки, заголовки и кнопки ни на какой ширине. */
+.ball-spot { --b: 72px; position: relative; z-index: 5; display: block; flex: none; width: var(--b); height: var(--b); pointer-events: none; }
+.ball-spot img { position: absolute; max-width: none; height: auto; }
+.ball-spot .sh { width: calc(var(--b) * 4.035); left: calc(var(--b) * -2.382); top: calc(var(--b) * -.9265); opacity: .96; }
+.ball-spot .bl { width: calc(var(--b) * 1.2626); left: calc(var(--b) * -.1313); top: calc(var(--b) * -.1313); }
+.ball-spot.is-flying img { visibility: hidden; }
+
+/* ---------- афиша раздела: грунт, линии корта, слово краской, место мяча — одна на все разделы ----------
+   Первая страница раздела («Турниры», «Рейтинг», «Игроки», «Новости», «Фото», «Лига», турнир, игрок) открывается афишей;
+   вложенные списки и карточки — словом на тёмном (SYSTEM.md §7.3). Текст — над задней линией, мяч — в корте под ней, справа. */
+.poster { --pc: clamp(116px, 11vw, 168px); --pb: clamp(72px, 7.4vw, 107px); position: relative; overflow: hidden; isolation: isolate; padding: calc(var(--top) + 26px) 0 calc(var(--pc) + 30px); }
+.poster::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(244, 235, 221, 0.86) 0, rgba(244, 235, 221, 0.38) calc(var(--top) + 40px), rgba(244, 235, 221, 0) 46%), radial-gradient(60% 60% at 78% 88%, rgba(255,210,160,.14), transparent 70%), linear-gradient(180deg, rgba(22,8,2,0) 50%, rgba(22,8,2,.22)); }
+.poster-in { position: relative; z-index: 1; display: grid; gap: 14px; justify-items: start; }
+.poster-in--row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.poster h1 { margin-left: -.03em; }
+.poster h1.t-poster { line-height: .8; }
+.poster-sub { font-size: 21px; font-weight: 700; color: #FFF6EA; max-width: 40ch; }
+.poster .pp-base { left: 0; right: 0; bottom: var(--pc); height: 9px; }
+.poster .pp-mark { left: calc(50% - 4px); width: 9px; bottom: calc(var(--pc) - 34px); height: 34px; }
+.poster .pp-side { width: 8px; bottom: 0; height: var(--pc); }
+.poster .pp-l { left: 4.4%; } .poster .pp-r { right: 4.4%; }
+.poster .poster-spot { --b: var(--pb); position: absolute; right: max(calc(var(--side) + 4.4%), 12%); bottom: calc((var(--pc) - var(--pb)) / 2); }
+@media (max-width: 640px) {
+  .poster { --pc: 92px; --pb: 60px; padding-top: calc(var(--top) + 18px); padding-bottom: calc(var(--pc) + 22px); }
+  .poster .pp-base { height: 6px; } .poster .pp-mark { width: 6px; left: calc(50% - 3px); height: 20px; bottom: calc(var(--pc) - 20px); }
+  .poster .pp-side { width: 6px; } .poster .pp-l { left: 12px; } .poster .pp-r { right: 12px; }
+  .poster .poster-spot { right: 22%; }
+  .poster-sub { font-size: 18px; }
+}
+
+/* ---------- начало страницы под шапкой, отступ между блоками, короткое поле ---------- */
+.page-top { padding-top: calc(var(--top) + 30px); }
+.block { margin-top: 104px; }
+@media (max-width: 640px) { .page-top { padding-top: calc(var(--top) + 22px); } .block { margin-top: 64px; } }
+
+/* стекло: светлое (шапка, панели) и тёмное «дымчатое» (плотные данные) */
+.glass { background-color: var(--a-fill); background-image: var(--a-grain), var(--a-sheen), linear-gradient(180deg, rgba(70, 40, 20, 0) 48%, rgba(70, 40, 20, 0.07) 100%);
+  background-size: 160px 160px, 100% 100%, 100% 100%; -webkit-backdrop-filter: var(--a-filter); backdrop-filter: var(--a-filter);
+  box-shadow: var(--a-rim), var(--a-edge), var(--a-core), var(--a-shadow); }
+.glass--smoke { background-color: var(--s-fill); -webkit-backdrop-filter: var(--s-filter); backdrop-filter: var(--s-filter); }
+/* та же пластина без размытия — когда плиток много (телефон не тянет размытие под каждой) */
+.slab { background-color: #FFFFFF; background-image: var(--a-grain), var(--a-sheen); background-size: 160px 160px, 100% 100%; box-shadow: var(--a-rim), var(--a-edge), var(--a-shadow); }
+
+
+/* кнопки: главная (цвет мяча), обычная, тихая, опасная; состояния */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 26px; border-radius: 26px; border: 0; cursor: pointer;
+  font: 700 17px/1 'Ubuntu Sans', sans-serif; text-decoration: none; transition: background-color .18s, color .18s, box-shadow .18s, transform .12s; color: var(--ink);
+  background: rgba(11, 15, 82, 0.052); box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.176); }
+.btn:hover { background: rgba(11, 15, 82, 0.091); }
+.btn:active { transform: translateY(1px); }
+.btn--ball { background: var(--ball); color: var(--ball-ink); box-shadow: 0 0 0 1px rgba(70, 40, 20, 0.087), 0 10px 28px -10px rgba(216,245,74,.55); }
+.btn--ball:hover { background: #E4FA70; }
+.btn--line { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
+.btn--line:hover { background: var(--ink); color: var(--bg); }
+.btn--quiet { background: transparent; box-shadow: none; padding: 0 14px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--clay-hi); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.btn--quiet:hover { background: rgba(11, 15, 82, 0.039); }
+
+.btn--sm { height: 44px; padding: 0 18px; font-size: 15px; border-radius: 22px; }
+.btn--wide { width: 100%; }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .42; cursor: not-allowed; transform: none; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* капсулы: отбор (ссылки), статус */
+a.chip { text-decoration: none; }
+.chip[aria-current] { background: var(--ink); color: var(--bg); box-shadow: none; }
+
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 14px; font-weight: 700; white-space: nowrap;
+  background: rgba(244, 235, 221, 0.72); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.154); }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ball); box-shadow: 0 0 0 4px rgba(216,245,74,.18); }
+.pill--ball { background: var(--ball); color: var(--ball-ink); box-shadow: none; }
+
+.f-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.f-row .cap { margin-right: 6px; }
+
+/* листание */
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 36px; }
+.pager .pg { display: flex; flex-wrap: wrap; gap: 6px; }
+.pager .pg a, .pager .pg span { min-width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 22px; font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.176); }
+.pager .pg [aria-current] { background: var(--ink); color: var(--bg); box-shadow: none; }
+
+/* ---------- формы ---------- */
+.form { display: grid; gap: 22px; }
+.field { display: grid; gap: 8px; min-width: 0; }
+.field > .cap { color: var(--ink-2); }
+.input { width: 100%; height: 54px; padding: 0 18px; border-radius: var(--r-m); border: 0; color: var(--ink); font: 500 17px 'Ubuntu Sans', sans-serif;
+  background: rgba(255, 255, 255, .78); box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.176); transition: box-shadow .15s, background-color .15s; }
+/* короткое поле — для строки отборов рядом с выбором и маленькой кнопкой (44 px) */
+.input--sm { height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; }
+select.input--sm { padding-right: 40px; background-position: right 16px center; }
+/* в строке отборов (.f-sel, .f-row) короткое поле занимает остаток строки и не налезает на выбор и кнопку */
+.f-sel .input--sm, .f-row .input--sm { width: auto; flex: 1 1 160px; min-width: 120px; }
+.input::placeholder { color: var(--ink-3); opacity: 1; }
+.input:hover, .input.is-hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.32); }
+.input:focus, .input.is-focus { outline: none; background: rgba(11, 15, 82, 0.058); box-shadow: inset 0 0 0 2px var(--ball); }
+.input:disabled { opacity: .45; cursor: not-allowed; }
+textarea.input { height: auto; min-height: 150px; padding: 14px 18px; line-height: 1.55; resize: vertical; }
+select.input { -webkit-appearance: none; appearance: none; padding-right: 46px; cursor: pointer;
+  background: rgba(255, 255, 255, .78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23F2F5F1' stroke-width='1.8'/%3E%3C/svg%3E") right 18px center / 12px 8px no-repeat; }
+select.input option { background: #FEFEFD; color: var(--ink); }
+.hint { font-size: 15px; color: var(--ink-2); line-height: 1.4; }
+.hint--row { display: flex; justify-content: space-between; gap: 12px; }
+
+.note { display: flex; gap: 10px; align-items: flex-start; color: var(--ink-2); font-size: 15px; }
+.note svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+
+/* флажок-переключатель с подписью (согласие) */
+.sw { display: flex; align-items: center; gap: 18px; padding: 16px 0; border-top: 1px solid var(--rule); cursor: pointer; }
+.sw .grow { flex: 1; display: grid; gap: 3px; }
+.sw b { font-size: 17px; font-weight: 700; }
+.sw small { font-size: 15px; color: var(--ink-2); }
+
+/* фото */
+
+.avatar { position: relative; display: grid; place-items: center; width: 128px; height: 128px; border-radius: 50%; overflow: hidden; flex: none;
+  background: url('../assets/img/clay.webp') 0 0 / 360px 360px, var(--clay); color: var(--paint); font-size: 52px; font-weight: 800; font-stretch: 75%;
+  box-shadow: inset 0 0 0 1px rgba(70, 40, 20, 0.105), 0 18px 36px -14px rgba(70, 40, 20, 0.245); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar--xl { width: 168px; height: 168px; font-size: 68px; }
+.avatar--m { width: 64px; height: 64px; font-size: 26px; }
+
+/* ---------- шаги вступления («О лиге») ---------- */
+
+/* шаги афишей: огромные цифры краской на грунте */
+.track { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 3px solid var(--paint); }
+.track li { position: relative; padding: 22px 18px 26px 0; display: grid; gap: 10px; align-content: start; }
+.track li + li { border-left: 1px solid rgba(255,235,220,.3); padding-left: 18px; }
+.track .tn { font-size: clamp(72px, 7.4vw, 112px); line-height: .8; }
+.track b { font-size: 21px; font-weight: 800; font-stretch: 75%; text-transform: uppercase; color: var(--paint); line-height: 1.05; }
+.track .sub { font-size: 15px; color: #FFF0E4; line-height: 1.4; }
+
+/* ---------- сообщения и окно ---------- */
+.msg { display: grid; justify-items: start; gap: 12px; max-width: 640px; padding: 28px 28px 30px; border-radius: var(--r-l); background: var(--card); box-shadow: var(--a-rim), var(--a-edge); }
+.msg h3, .msg .msg-h { font-size: 27px; font-weight: 800; font-stretch: 75%; line-height: 1.05; }
+.msg p { color: var(--ink-2); max-width: 46ch; }
+.msg .ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(11, 15, 82, 0.046); }
+.msg .ic svg { width: 26px; height: 26px; }
+
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+/* ---------- страницы аккаунта ---------- */
+.acc-page { padding-top: calc(var(--top) + 30px); }
+/* вход: афиша и панель одной высоты, содержание панели — посередине */
+
+.note--nojs { margin-top: 4px; padding: 12px 14px; border-radius: var(--r-m); background: rgba(11, 15, 82, 0.033); color: var(--ink); }
+
+.card-s { padding: 22px 24px; border-radius: var(--r-l); background: var(--card); box-shadow: var(--a-rim), var(--a-edge); min-width: 0; }
+.kv { display: grid; }
+.kv > div { display: flex; justify-content: space-between; gap: 18px; padding: 13px 0; border-top: 1px solid var(--rule); }
+.kv > div:first-child { border-top: 0; }
+.kv dt { color: var(--ink-2); } .kv dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+
+/* афиша игрока: сверху имя краской на грунте (афиша раздела), фото или инициалы, действия */
+.poster--me { --pc: clamp(96px, 9vw, 132px); --pb: clamp(64px, 6.6vw, 96px); }
+.me-top { display: flex; align-items: flex-end; gap: 28px; }
+.me-top-t { min-width: 0; display: grid; gap: 10px; justify-items: start; }
+.me-top-t .cap { color: var(--ink); background: rgba(244, 235, 221, 0.72); padding: 5px 12px; border-radius: 15px; }
+/* имя — от ширины: самая длинная часть двойной фамилии (до 12 знаков с дефисом) помещается целиком */
+
+.me-top .avatar--xl { flex: none; }
+.me-top .btn { background: rgba(244, 235, 221, 0.72); box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.176); }
+.me-top .btn--quiet { text-decoration: none; padding: 0 18px; }
+.me-top .btn:hover { background: rgba(244, 235, 221, 0.9); }
+
+/* 404: слово и разделы — над задней линией, корт с мячом — отдельной полосой ниже: мяч и линии не ложатся на кнопки */
+.nf { position: relative; padding: calc(var(--top) + 40px) 0 0; overflow: hidden; isolation: isolate; }
+.nf::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(244, 235, 221, 0.85) 0, rgba(22,8,2,.36) 200px, rgba(22,8,2,.3) 70%, rgba(244, 235, 221, 0.6) 100%); }
+.nf-in { position: relative; z-index: 1; display: grid; gap: 8px; padding-bottom: 48px; }
+.nf .n404 { font-size: clamp(120px, 30vw, 440px); line-height: .78; display: block; margin-left: -.04em; }
+.nf h1 { font-size: var(--t-h1); color: var(--paint); margin-top: 10px; }
+.nf p { margin-top: 12px; font-size: 19px; font-weight: 600; color: #FFF6EA; max-width: 44ch; }
+.nf .go { margin-top: 30px; display: grid; grid-template-columns: repeat(4, max-content); gap: 10px; }
+.nf .go .btn:not(.btn--ball) { background: rgba(244, 235, 221, 0.8); box-shadow: inset 0 0 0 1px rgba(11, 15, 82, 0.176); }
+.nf .go .btn:not(.btn--ball):hover { background: rgba(244, 235, 221, 0.95); }
+.nf-court { position: relative; height: clamp(150px, 16vw, 220px); }
+.nf-court .pline { position: absolute; }
+.nf-court .nc-base { left: 0; right: 0; top: 0; height: 9px; }
+.nf-court .nc-mark { left: calc(50% - 4px); width: 9px; top: 0; height: 30px; }
+.nf-court .nc-side { width: 8px; top: 0; bottom: 0; }
+.nf-court .nc-l { left: 4.4%; } .nf-court .nc-r { right: 4.4%; }
+.nf-spot { --b: clamp(64px, 8vw, 120px); position: absolute; right: 16%; top: calc(50% - var(--b) / 2 + 6px); }
+
+/* ---------- плотные данные на тёмном стекле ---------- */
+.dense { border-radius: var(--r-xl); padding: 8px 24px 12px; container-type: inline-size; }
+/* таблица рейтинга в узкой колонке (главная на 1101–1300): столбцы КПР и «Турниров» прячутся по ширине самой плиты */
+@container (max-width: 560px) { .rtab .kp-col { display: none; } }
+.rtab { width: 100%; border-collapse: collapse; }
+.rtab th, .rtab td { padding: 14px 10px; border-top: 1px solid rgba(11, 15, 82, 0.112); text-align: left; font-size: 17px; vertical-align: middle; }
+.rtab thead th { border-top: 0; font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); padding-top: 16px; }
+.rtab .rk { width: 64px; font-size: 32px; font-weight: 800; font-stretch: 75%; color: var(--ink-2); }
+.rtab .pts { text-align: right; font-size: 28px; font-weight: 800; font-stretch: 75%; }
+.rtab .kp { color: var(--ink-2); white-space: nowrap; }
+
+.rtab a { text-decoration: none; font-weight: 600; }
+.rtab a:hover { text-decoration: underline; text-decoration-color: var(--clay-hi); text-underline-offset: 4px; }
+
+/* ---------- меньше движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- телефон: новое ---------- */
+@media (max-width: 640px) {
+  :root { --t-h2: 32px; --t-h3: 24px; --t-lead: 19px; }
+  .btn { height: 52px; }
+  .btn--sm { height: 44px; }
+
+  .track { grid-template-columns: 1fr 1fr; }
+  .track li:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .track li:nth-child(n+3) { border-top: 1px solid rgba(255,235,220,.3); }
+
+  .me-top { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .me-top .avatar--xl { width: 112px; height: 112px; font-size: 46px; }
+
+  .nf .go { grid-template-columns: 1fr 1fr; }
+  .nf .n404 { font-size: clamp(110px, 40vw, 200px); }
+  .nf-court { height: 140px; }
+  .nf-court .nc-base { height: 6px; } .nf-court .nc-mark { width: 6px; height: 18px; } .nf-court .nc-side { width: 6px; }
+  .nf-court .nc-l { left: 12px; } .nf-court .nc-r { right: 12px; }
+  .nf-spot { --b: 60px; right: 20%; }
+  .dense { padding: 4px 12px 8px; border-radius: 18px; }
+  .rtab th, .rtab td { padding: 12px 6px; font-size: 16px; }
+  .rtab .rk { width: 40px; font-size: 26px; }
+  .rtab .pts { font-size: 24px; }
+  .rtab .kp-col { display: none; }
+
+}
+
+/* ##################################################################### каркас: шаги вступления и карточки — планшет и телефон */
+
+@media (max-width: 1100px) and (min-width: 641px) {
+
+  .track { grid-template-columns: repeat(3, 1fr); }
+  .track li:nth-child(4) { border-left: 0; padding-left: 0; }
+  .track li:nth-child(n+4) { border-top: 1px solid rgba(255,235,220,.3); }
+}
+@media (max-width: 640px) {
+
+  .track .tn { font-size: clamp(64px, 22vw, 80px); }
+
+  .card-s { padding: 18px 16px; }
+
+}
+
+/* ##################################################################### каркас: доводка страниц из пробы */
+/* фото меньше 900 точек: не растягивается — обработка под афишу (зерно, глубже тени) */
+
+.nc-media::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--a-grain); opacity: .6; }
+
+.nc-poster::after { display: none; }
+/* текст новости: ровно четыре вида блоков сервера */
+.blk-h2 { font-size: 42px; font-weight: 800; font-stretch: 75%; text-transform: uppercase; line-height: .92; margin: 52px 0 20px; overflow-wrap: anywhere; }
+.blk-ul { margin: 0 0 24px; display: grid; gap: 10px; }
+.blk-ul li { position: relative; padding-left: 30px; font-size: 19px; line-height: 1.55; color: #1A1E5A; }
+.blk-ul li::before { content: ""; position: absolute; left: 0; top: .72em; width: 16px; height: 3px; border-radius: 2px; background: var(--clay-hi); }
+.blk-fig { margin: 30px 0 34px; }
+.blk-fig img { width: 100%; max-width: 100%; height: auto; border-radius: 12px; }
+.blk-fig figcaption { margin-top: 10px; font-size: 15px; color: var(--ink-2); line-height: 1.4; }
+.op-t { font-size: clamp(44px, 4.7vw, 76px); max-width: 17em; overflow-wrap: anywhere; }
+/* турнир: паспорт и участники — тёмное стекло; группы — плиты */
+.tpass { padding-top: 30px; }
+.pass-l.dense { padding: 22px 28px 24px; border-bottom: 0; }
+.pt-wrap.dense { padding: 10px 24px 14px; }
+.gcard.slab { background-color: #FFFEFE; }
+.dl li.slab { background-color: #FFFEFE; }
+.alb img { transition: transform .5s; }
+
+@media (max-width: 640px) {
+  .blk-h2 { font-size: 34px; margin-top: 40px; }
+  .blk-ul li { font-size: 17px; padding-left: 26px; }
+  .op-t { font-size: clamp(32px, 9.8vw, 38px); }
+  .pass-l.dense { padding: 18px 16px; }
+  .pt-wrap.dense { padding: 4px 10px 8px; }
+}
+
+/* ##################################################################### каркас: правки после просмотра кадров */
+.btn svg { width: 20px; height: 20px; flex: none; }
+fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.field > legend { padding: 0; margin-bottom: 8px; }
+
+.rtab thead .pts { font-size: 14px; font-weight: 700; }
+
+/* ##################################################################### строка показа — в подвале (слово владельца 27.11, 16:45) */
+/* полосы «Показ: данные выдуманные» в шапке больше нет: она добавляла шум, а на настоящем сайте её не будет */
+.foot-demo { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 0 var(--side) 22px; font-size: 13px; color: var(--ink-2); text-align: center; }
+.foot-demo i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ball-t); }
+@media (max-width: 999px) { .foot-bottom { padding-bottom: 14px; } .foot-demo { padding-bottom: 104px; } }
+
+/* ##################################################################### телефон: меньше текста, больше воздуха (слово владельца 27.11, 16:45)
+   На первом экране — один заголовок, одна строка смысла, одно главное действие: хлебные крошки, надстрочные подписи, вторые строки плашек
+   и пояснения мелким на ширине до 480 px убраны или стоят ниже. Обычный текст — от 16 px, подписи — от 13 px; заглавные с разрядкой — только
+   там, где без них непонятно. Поля страницы — 20 px, текст в карточке — не ближе 16 px к её краю. Нижняя панель — как была. */
+@media (max-width: 480px) {
+  body { line-height: 1.6; }
+  .crumbs { display: none; }
+  .cap, .meta, .pst-when .st-done { font-size: 14px; font-weight: 600; letter-spacing: .01em; text-transform: none; }
+  .block { margin-top: 76px; }
+  /* турнир: статус и даты; площадка — в карточке ниже */
+  .pst-when span:last-child:not(.st-done) { display: none; }
+  /* новость: в обложке — вид и дата (имя турнира уже в заголовке); «Поделиться» — после текста */
+  .body > .rail-l { order: 98; margin: 30px 0 0; }
+  .body > .rail-r { order: 99; }
+  /* рейтинг: подпись над таблицей повторяет афишу; «Равные баллы» — под таблицей */
+  .rt-list { display: flex; flex-direction: column; }
+  .rt-list > .tie { order: 2; margin-top: 20px; }
+  /* «О лиге»: ввод крупно, но спокойнее */
+  .ab-lead.wrap { margin-top: 18px; gap: 24px; }
+  .ab-lead .ab-l { font-size: 19px; line-height: 1.5; }
+  /* турнир: на первом экране — идущий финал; чемпионы второй категории — в сетках ниже */
+  .chc--next ~ .chc { display: none; }
+  /* рейтинг: в строке игрока — уровень и число турниров; победы и баллы последнего турнира — на странице игрока; без чисел в отборах */
+  .rt-sub .rt-wl, .rt-sub .rt-gn, .chip .chip-n { display: none; }
+  .rtab thead th { font-size: 13px; letter-spacing: .01em; text-transform: none; }
+  /* плитки матчей: счёт не ближе 16 px к краю; карточки групп и строки пути пары в сетке — текст не ближе 16 px */
+  .m .r { padding-right: 16px; }
+  .gcard { padding: 16px 16px 8px; }
+  .cpath li { padding-left: 16px; padding-right: 16px; }
+  .pt-wrap.dense { padding-left: 12px; padding-right: 12px; }   /* участники: № и сумма КПР — 16 px до края карточки (12 + 4 у ячейки) */
+}
+/* казахский: длинные слова не упираются в край — перенос по слогам там, где браузер его знает, иначе — перенос слова */
+html[lang="kk"] :is(h1, h2, h3, .dsp, .hl, p, li) { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+
+/* ##################################################################### стрелки, разделители пути, рост в рейтинге — рисунком
+   В шрифте Ubuntu Sans нет знаков «→», «↑», «↓»: браузер брал их из другого шрифта (проверка tools/shrifty.mjs). */
+.arrow { display: inline-flex; align-items: center; vertical-align: -.1em; }
+.arrow svg { width: .95em; height: .95em; flex: none; }
+.crumbs i { display: inline-flex; align-items: center; }
+.crumbs i svg { width: 1.05em; height: 1.05em; }
+.mv-a { display: inline-block; width: 0; height: 0; margin-right: .25em; border-left: .3em solid transparent; border-right: .3em solid transparent; vertical-align: .14em; }
+.mv--up .mv-a { border-bottom: .46em solid currentColor; }
+.mv--dn .mv-a { border-top: .46em solid currentColor; }
+.nw { white-space: nowrap; }
+
+/* ##################################################################### подписи, которые повторяют заголовок (правка владельца 27.11, п. 4) — на всех ширинах
+   Подпись над таблицей рейтинга повторяла афишу, над отобранными новостями — выбранный отбор: она остаётся только для чтения с экрана
+   (это заголовок раздела). В обложке новости имя турнира рядом с заголовком, где оно уже есть, — не показывается. */
+.rt-list > .rt-h, .listing--only > h2.cap { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.op-in .meta > span:not(.ty) { display: none; }
+
+/* ##################################################################### широкий экран: блокам — воздух (правка владельца 27.11, п. 4)
+   Расстояние между блоками страницы — больше на пятую часть. Порядок блоков и вёрстка — прежние. Обычный текст от 16 px — в конце css/tz.css
+   (последний файл стилей: здесь правило перебивали подписи из arhiv.css и tz.css). */
+@media (min-width: 1000px) { .block { margin-top: 124px; } }
